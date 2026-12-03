@@ -18,9 +18,12 @@ nothing unfit for a stage, as it asks since D119 (stage); or none (none). --twin
 generator of its own: after talks made with --images dry:openai, twins with --pick none --twin-images openai paint
 what those talks kept stock photos for, so that versus.py judges the painted pictures alone.
 
+--twin-budget gives each twin a budget of its own, how many pictures it generates at most (talkgenerator's default, 3,
+when it's left out): twins painting 3 and 5, say, differ only in the pictures past the third.
+
 --replay <tag> makes the talks again from the answers that tag's talks recorded (a round made with --twin keeps them),
 asking no model, with talkgenerator as it is now (see shared.replay_talk): with --images dry:<generator>, what a change
-does to which pictures the same talks ask for and get, for nothing.
+does to which pictures the same talks ask for and get, for nothing. With --twin, the twins come from those answers too.
 """
 
 from __future__ import annotations
@@ -53,11 +56,10 @@ def main() -> int:
         "--pick", default="closest", help="what each twin's pick asks for: closest, intrigue, stage, none"
     )
     parser.add_argument("--twin-images", default="", help="each twin's image generator, comma-separated (the talks')")
+    parser.add_argument("--twin-budget", default="", help="each twin's most generated pictures, comma-separated (3)")
     parser.add_argument("--replay", default="", help="a tag whose recorded answers make the talks, asking no model")
     parser.add_argument("--one", default="", help=argparse.SUPPRESS)  # (a child process: one setup)
     args = parser.parse_args()
-    if args.replay and args.twin:
-        parser.error("--replay makes talks without twins")
     model = shared.MODELS.get(args.model, args.model)
     vision = shared.MODELS.get(args.vision, args.vision) or model
     twin_tags = [tag for tag in args.twin.split(",") if tag]
@@ -69,19 +71,25 @@ def main() -> int:
     painters = painters * len(twin_tags) if len(painters) == 1 else painters
     if len(painters) != len(twin_tags) and twin_tags:
         parser.error("--twin-images takes one value, or one for each --twin tag")
+    budgets = [int(budget) if budget else None for budget in args.twin_budget.split(",")]
+    budgets = budgets * len(twin_tags) if len(budgets) == 1 else budgets
+    if len(budgets) != len(twin_tags) and twin_tags:
+        parser.error("--twin-budget takes one value, or one for each --twin tag")
+    source = shared.WORK / args.replay if args.replay else None
     folder = shared.WORK / args.tag
     folder.mkdir(parents=True, exist_ok=True)
     if args.one:
         setup = shared.setup(args.one)
-        if args.replay:
-            source = shared.WORK / args.replay
-            made = shared.replay_talk(setup, source, args.level, folder, args.images, args.slides)
-        elif twin_tags:
+        if twin_tags:
             twins = [
-                (shared.WORK / tag, pick, painter)
-                for tag, pick, painter in zip(twin_tags, picks, painters, strict=True)
+                (shared.WORK / tag, pick, painter, budget)
+                for tag, pick, painter, budget in zip(twin_tags, picks, painters, budgets, strict=True)
             ]
-            made = shared.make_twins(setup, model, args.level, folder, twins, vision, args.images, args.slides)
+            made = shared.make_twins(
+                setup, model, args.level, folder, twins, vision, args.images, args.slides, source=source
+            )
+        elif source is not None:
+            made = shared.replay_talk(setup, source, args.level, folder, args.images, args.slides)
         else:
             made = shared.make_talk(setup, model, args.level, folder, args.images, args.slides)
         print("RESULT " + json.dumps(made))
@@ -96,6 +104,7 @@ def main() -> int:
         command += ["--model", model, "--level", args.level, "--images", args.images, "--slides", str(args.slides)]
         command += ["--twin", args.twin, "--vision", vision, "--pick", args.pick] if twin_tags else []
         command += ["--twin-images", args.twin_images] if twin_tags and args.twin_images else []
+        command += ["--twin-budget", args.twin_budget] if twin_tags and args.twin_budget else []
         command += ["--replay", args.replay] if args.replay else []
         command += ["--one", name]
         done = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
