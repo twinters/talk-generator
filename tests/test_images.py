@@ -727,6 +727,13 @@ def test_every_look_has_sources_in_the_catalog_and_a_fallback_that_exists():
         assert profiles.reddit(name) in catalog.SOURCES and name in profiles.PROFILES
 
 
+def test_the_flavours_leave_out_the_subreddits_whose_picks_were_off_tone():
+    # (a judge looking at talks as an improviser found their picks unfit for a stage too often: D89, D95, D105, D117)
+    dropped = {"dankmemes", "adviceanimals", "wtf", "weird", "notinteresting", "memes", "historymemes", "dataisugly"}
+    kept = {subreddit.lower() for flavour in profiles.FLAVOURS.values() for subreddit in flavour.subreddits}
+    assert not dropped & kept
+
+
 def test_without_the_open_policy_slides_of_fair_use_images_arent_picked():
     schema = generator.get_schema("default")
     with context.for_talk(context.ImageContext(licenses.OPEN)):

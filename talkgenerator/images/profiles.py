@@ -202,7 +202,9 @@ FLAVOURS: Final[dict[str, Flavour]] = {
         Flavour(
             "bad-charts",
             "badly made and funny charts and maps",
-            ("funnycharts", "dataisugly", "dataisbeautiful", "charts", "Infographics", "MapsWithoutNZ"),
+            # (D117: without r/dataisugly, where a judge found 5 of 15 picks off-tone for a stage, charts of homelessness,
+            # tax policy, world leaders and a death toll, and which played among the least playable sources)
+            ("funnycharts", "dataisbeautiful", "charts", "Infographics", "MapsWithoutNZ"),
         ),
         Flavour("medieval", "weird medieval art", ("MedievalMemes", "medievalart")),
         Flavour("liminal", "empty, eerie spaces", ("LiminalSpace", "liminalspaces")),
