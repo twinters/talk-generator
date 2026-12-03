@@ -147,12 +147,12 @@ def image_generator_spec() -> str:
 
 
 def generated_images() -> int:
-    """How many pictures a talk generates at most (TALKGENERATOR_GENERATED_IMAGES; 3 by default)."""
+    """How many pictures a talk generates at most (TALKGENERATOR_GENERATED_IMAGES; 5 by default, D121)."""
     try:
-        return max(0, env.int("TALKGENERATOR_GENERATED_IMAGES", 3))
+        return max(0, env.int("TALKGENERATOR_GENERATED_IMAGES", 5))
     except EnvError:
-        logger.warning("Ignoring TALKGENERATOR_GENERATED_IMAGES: expected a number such as 3.")
-        return 3
+        logger.warning("Ignoring TALKGENERATOR_GENERATED_IMAGES: expected a number such as 5.")
+        return 5
 
 
 def image_cost_limit() -> float | None:

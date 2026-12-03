@@ -643,6 +643,12 @@ def test_a_talk_generates_a_few_pictures_at_most_in_the_order_of_its_slides(stoc
     assert len(painter.requests) == 1
 
 
+def test_a_talk_generates_5_pictures_at_most_by_default():
+    # (D121: in the deck lab, 24 talks made again from the same answers with up to 5 generated pictures and up to 3,
+    # and a judge comparing them blind preferred 5 on 13 of the 16 whose decks differed)
+    assert ImageBudget().max_images == ImageBudget.from_settings().max_images == settings.generated_images() == 5
+
+
 def _without_image_usage(deck):
     """The deck, as if its pictures had all come from the cache (a talk made again pays for none of them)."""
     return deck.model_copy(update={"usage": deck.usage.model_copy(update={"images": 0, "image_cost_usd": 0.0})})

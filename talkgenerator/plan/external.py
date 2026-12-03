@@ -781,7 +781,7 @@ def _render_command(argv: Sequence[str]) -> int:
     parser.add_argument(
         "--generated_images",
         type=int,
-        help="how many pictures a plan generates at most (default: TALKGENERATOR_GENERATED_IMAGES's, or else 3)",
+        help="how many pictures a plan generates at most (default: TALKGENERATOR_GENERATED_IMAGES's, or else 5)",
     )
     parser.add_argument(
         "--vision_pick",

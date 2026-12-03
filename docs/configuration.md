@@ -61,7 +61,7 @@ WordNet.
 | `TALKGENERATOR_IMAGE_GENERATOR` | The image generator of talks that don't name one, as `--image_generator` takes it (*default: none*) |
 | `GEMINI_API_KEY`, `BFL_API_KEY` | Keys for `gemini` and `flux` (`openai` takes `OPENAI_API_KEY`, and `openrouter` the key that writes your talks; `gemini` the one `--llm gemini` takes) |
 | `COMFYUI_URL`, `COMFYUI_WORKFLOW`, `AUTOMATIC1111_URL` | Servers of your own, for `comfyui` and `automatic1111` |
-| `TALKGENERATOR_GENERATED_IMAGES` | How many pictures a talk generates at most (*default: 3*) |
+| `TALKGENERATOR_GENERATED_IMAGES` | How many pictures a talk generates at most (*default: 5*) |
 | `TALKGENERATOR_IMAGE_COST_LIMIT` | What a talk's pictures may cost, in dollars |
 | `TALKGENERATOR_IMAGE_QUALITY` | `medium` or `high` for OpenAI's models (*default: low*) |
 | `DISABLE_IMAGE_GENERATION` | `1` switches them all off |

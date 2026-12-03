@@ -95,7 +95,7 @@ too. Pictures are only generated when you ask for them, with your own key or ser
 | An Automatic1111 (or Forge) server of your own | `automatic1111`, or `automatic1111:<checkpoint>` | none (`AUTOMATIC1111_URL`) | nothing |
 
 `TALKGENERATOR_IMAGE_GENERATOR` sets one for every talk (`image_generator=` in Python), and
-`DISABLE_IMAGE_GENERATION=1` switches them all off. A talk generates 3 pictures at most (`--generated_images`, or
+`DISABLE_IMAGE_GENERATION=1` switches them all off. A talk generates 5 pictures at most (`--generated_images`, or
 `TALKGENERATOR_GENERATED_IMAGES`), estimates what they'll cost before it generates any (by list price:
 `talkgenerator formats --generators` lists the models and their prices), and keeps to
 `TALKGENERATOR_IMAGE_COST_LIMIT` (in dollars) if it's set; the logs and the deck JSON say what it spent.

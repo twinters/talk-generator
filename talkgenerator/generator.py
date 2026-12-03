@@ -1274,7 +1274,7 @@ def get_argument_parser():
         "--generated_images",
         default=None,
         type=int,
-        help="How many pictures a talk generates at most (default: TALKGENERATOR_GENERATED_IMAGES's, or else 3)",
+        help="How many pictures a talk generates at most (default: TALKGENERATOR_GENERATED_IMAGES's, or else 5)",
     )
     parser.add_argument(
         "--vision_pick",

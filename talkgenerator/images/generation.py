@@ -16,7 +16,7 @@ slides (by a language model, or a plan from the Skill), whose texts and prompts 
 - As a fallback, for a planned slide whose image the search can't find at all (after its query and its concept): on
   the slide's last try, while it's settled, its picture is generated then and there.
 
-A talk generates a few pictures at most (an ImageBudget: 3 by default, TALKGENERATOR_GENERATED_IMAGES), granted in the
+A talk generates a few pictures at most (an ImageBudget: 5 by default, TALKGENERATOR_GENERATED_IMAGES), granted in the
 order of the slides, so the same seed generates for the same slides, made in parallel or one by one; and for a paid
 generator it estimates their cost first (by list price, see talkgenerator.images.generators.prices), keeping to a
 dollar limit if it has one. A talk generates nothing when its topic is one a slide shouldn't make light of, nor a
@@ -135,7 +135,7 @@ class ImageBudget:
     the same slides every time), and what they may cost, in dollars by their list prices: None for no limit but their
     number, 0 for free ones only (a local server's)."""
 
-    max_images: int = 3
+    max_images: int = 5
     max_cost_usd: float | None = None
 
     @classmethod

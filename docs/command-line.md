@@ -119,7 +119,7 @@ lists the classes, and `talkgenerator formats --licenses` the policies.
 | `--no_extreme_themes` | Leaves the themes for laughs (1997 WordArt, Comic Sans everywhere, clip-art corporate) out of `--theme random` |
 | `--theme_families` | The families a random theme can be of (and with `--theme chaos`, every slide's), separated by commas, such as `"dark minimal,Swiss poster"`: a talk whose seed picks one of them keeps its theme, and the others get one of them (*default: all of them*) |
 | `--image_generator` | Generates pictures, at your own cost (see [Generated pictures](images-and-themes.md#generated-pictures)): `openai`, `openrouter`, `gemini`, `flux`, `comfyui` or `automatic1111`, each with `:<model>` if you like, or `none` (*default: `TALKGENERATOR_IMAGE_GENERATOR`'s, or else none*) |
-| `--generated_images` | How many pictures a talk generates at most (*default: 3*) |
+| `--generated_images` | How many pictures a talk generates at most (*default: 5*) |
 | `--vision_pick` | Has a vision model pick the pictures of the slides a language model writes, each among a few candidates it sees side by side, in one request a talk (see [The vision pick](images-and-themes.md#the-vision-pick)): alone or `on` for the talk's own model when it reads pictures, else OpenRouter's free models that do; or a model, such as `anthropic:claude-haiku-5-5`; or `none` (*default: none*) |
 
 [Images and themes](images-and-themes.md#themes) describes the families.
