@@ -367,6 +367,13 @@ def _pictured_punchlines(image):
     ]
 
 
+def _sized(name, size):
+    """A picture whose size its check found, as a talk's pictures have one (the fake downloads don't tell it)."""
+    image = _image(name)
+    image.usable, image.size = True, size
+    return image
+
+
 def _runs(seed=1, theme=None):
     """A deck with runs of slides of one type, as talks have them: two-column slides, full-screen pictures with and
     without a title, charts, image slides, statements and three-column slides, several of each in a row, each with
@@ -376,6 +383,7 @@ def _runs(seed=1, theme=None):
         *(slides.TwoColumnImageSlide("Cats", "Expectation", wide, "Reality", tall) for _ in range(5)),
         *(slides.FullImageSlide(None, wide) for _ in range(3)),
         *(slides.FullImageSlide("Look at this", wide) for _ in range(4)),
+        *(slides.FullImageSlide("Look at this", _sized("tall", (300, 400))) for _ in range(3)),  # (D110)
         *(slides.ChartSlide("Cat growth", XL_CHART_TYPE.COLUMN_CLUSTERED, _pie_chart_data(), None) for _ in range(3)),
         *(slides.ImageSlide("Cats", wide) for _ in range(4)),
         *(slides.LarqeQuoteSlide(None, "Be brave, little cat", background_image=wide) for _ in range(4)),
@@ -503,6 +511,28 @@ def test_every_layout_comes_up(images):
         }
     # (the decks have no title or diagram; and a clean keynote theme, none of another family's own layouts)
     assert set(engine.layout_names(_theme())) - {"v5/title", "v5/diagram"} <= seen
+
+
+def test_an_upright_pictures_title_goes_beside_it(images, monkeypatch):
+    # (over the whole slide, an upright picture left a bar on either side, and a band across it covered its subject:
+    # D110)
+    tall = slides.FullImageSlide("Look at this", _sized("tall", (300, 400))).to_deck_slide()
+    assert "v5/full-image-beside" in engine.layouts_for(tall)
+    for other in (
+        slides.FullImageSlide("Look at this", _sized("wide", (400, 300))),
+        slides.FullImageSlide("Look at this", _image("tall")),  # (its size unknown)
+        slides.FullImageSlide(None, _sized("tall", (300, 400))),  # (no title to put beside it)
+        slides.FullImageSlide("Kattenliefhebbersvereniging", _sized("tall", (300, 400))),  # (a word too long)
+    ):
+        assert "v5/full-image-beside" not in engine.layouts_for(other.to_deck_slide())
+    beside = next(layout for layout in engine._LAYOUTS[tall.type] if layout.name == "v5/full-image-beside")
+    monkeypatch.setitem(engine._LAYOUTS, tall.type, (beside,))
+    placed = engine.lay_out_slide(tall, _theme(), random_util.Rng(1))
+    picture = next(element for element in placed.elements if isinstance(element, ImageElement))
+    title = next(element for element in placed.elements if element.role == "title")
+    assert picture.box.y == 0 and picture.box.h == engine.HEIGHT and picture.box.x + picture.box.w == engine.WIDTH
+    assert picture.box.w == pytest.approx(engine.HEIGHT * 300 / 400)  # (the whole picture, at the slide's height)
+    assert title.box.x + title.box.w <= picture.box.x  # (beside it, not over it)
 
 
 def test_a_mosaics_pictures_end_above_the_credit_line(images, monkeypatch):
