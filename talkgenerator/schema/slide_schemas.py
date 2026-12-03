@@ -1744,7 +1744,9 @@ native_diagram_slide_generators = _register(
 # odd picture filling the slide (D99), as an improvised TED talk ends: on one lesson that links back to its title, for
 # the presenter to explain how the picture proves it. Conclusions in boxes shrank their pictures to a sixth or a ninth
 # of the slide, and a judge looking at talks as an improviser would asked for one big picture and one lesson most of all
-LAST_LESSON_WEIGHT: Final = 8000
+# (two talks in three end on one since D108, one in three until then: it played 4.35 out of 5 on 20 slides, to 3.15
+# and 3.33 for two and three conclusions in boxes on 13 and 12, in the same rounds)
+LAST_LESSON_WEIGHT: Final = 32000
 THREE_CONCLUSIONS_WEIGHT: Final = 6000  # (8000 until D99)
 _LAST_LESSON_HINTS = {
     "title": "the talk's one last life lesson, as advice to the audience in three to six words of your own, that links "

@@ -911,5 +911,6 @@ def test_a_talk_may_end_on_one_last_lesson_over_an_odd_picture():
         assert not others and lesson.llm.kind == "full_image" and source.aesthetic == look
         assert source.generate_first and "title" in lesson.llm.hints and "conclusion" in lesson.get_tags()
         last = {name: named[f"{name}{suffix}"].get_weight_for(9, 10) for name in ("2 Conclusions", "3 Conclusions")}
-        assert last["2 Conclusions"] > lesson.get_weight_for(9, 10) > last["3 Conclusions"] > 0
+        # (two talks in three end on it: D108)
+        assert lesson.get_weight_for(9, 10) == 2 * (last["2 Conclusions"] + last["3 Conclusions"])
         assert lesson.get_weight_for(5, 10) == 0  # (the last slide's only)
