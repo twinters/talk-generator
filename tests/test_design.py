@@ -505,6 +505,29 @@ def test_every_layout_comes_up(images):
     assert set(engine.layout_names(_theme())) - {"v5/title", "v5/diagram"} <= seen
 
 
+def test_a_mosaics_pictures_end_above_the_credit_line(images, monkeypatch):
+    # (under the second picture's caption, a strip of it read as a fourth picture without a caption: D107)
+    three = slides.ThreeColumnImageSlide("Cats", "One", _image("wide"), "Two", _image("wide"), "Three", _image("wide"))
+    slide = three.to_deck_slide()
+    mosaic = next(layout for layout in engine._LAYOUTS[slide.type] if layout.name == "v5/columns-3-mosaic")
+    monkeypatch.setitem(engine._LAYOUTS, slide.type, (mosaic,))
+    placed = engine.lay_out_slide(slide, _theme(), random_util.Rng(1))
+    assert placed.layout == "v5/columns-3-mosaic"
+    pictures = {element.role: element.box for element in placed.elements if isinstance(element, ImageElement)}
+    bands = {
+        element.role.removesuffix(" band"): element.box
+        for element in placed.elements
+        if isinstance(element, ShapeElement) and element.role.startswith("caption_")
+    }
+    assert set(pictures) == {"content_1", "content_2", "content_3"}
+    assert set(bands) == {"caption_1", "caption_2", "caption_3"}
+    for index in (1, 2, 3):  # (each caption's band across the foot of its picture)
+        picture, band = pictures[f"content_{index}"], bands[f"caption_{index}"]
+        assert band.y + band.h == pytest.approx(picture.y + picture.h, abs=5)
+    feet = {round(box.y + box.h) for role, box in pictures.items() if role != "content_1"}
+    assert len(feet) == 1 and feet.pop() <= engine.CREDITS_BOX.y  # (all of them above the credit line)
+
+
 def test_a_slide_gets_the_layouts_that_fit_its_elements(images):
     def fitting(slide):
         return engine.layouts_for(slide.to_deck_slide())

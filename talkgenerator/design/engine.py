@@ -1263,13 +1263,16 @@ def _mosaic_captioned(roles: dict[str, Content], theme: Theme) -> Placement:
     left third, the third, the punchline, filling the two thirds on the right; seams between them in the theme's surface
     colour, which come with the picture after them; each caption on a band across the foot of its picture, and the
     title (if any) on a band across the third's top (D96: three pictures in boxes side by side filled a ninth of the
-    slide each, too small to make out from a room, as two did before D87)."""
+    slide each, too small to make out from a room, as two did before D87). The pictures end where the bands at their
+    feet do, above the credit line (D107: under the second picture's band, a strip of it read as a fourth picture
+    without a caption to a judge looking at talks as an improviser, on 5 of 32 slides)."""
     placement = Placement("v5/columns-3-mosaic", photo=True)  # (pictures to the slide's edges: none of a box's frame)
-    third, half, seam = WIDTH / 3, HEIGHT / 2, 8.0
+    bottom = _CAPTION_BAND_TOP + _CAPTION_BAND
+    third, half, seam = WIDTH / 3, bottom / 2, 8.0
     parts = {
         "content_1": Box(x=0, y=0, w=third, h=half),
-        "content_2": Box(x=0, y=half, w=third, h=half),
-        "content_3": Box(x=third, y=0, w=WIDTH - third, h=HEIGHT),
+        "content_2": Box(x=0, y=half, w=third, h=bottom - half),
+        "content_3": Box(x=third, y=0, w=WIDTH - third, h=bottom),
     }
     for role, part in parts.items():
         placement.boxes[role] = (part, "quote")
@@ -1277,7 +1280,7 @@ def _mosaic_captioned(roles: dict[str, Content], theme: Theme) -> Placement:
     surface = theme.palette.surface
     for role, line in (
         ("content_2", Box(x=0, y=half - seam / 2, w=third, h=seam)),
-        ("content_3", Box(x=third - seam / 2, y=0, w=seam, h=HEIGHT)),
+        ("content_3", Box(x=third - seam / 2, y=0, w=seam, h=bottom)),
     ):
         placement.overlays.append(
             ShapeElement(role=f"seam before {role}", box=line, color=surface, appears_on_click=_click(roles, role))
@@ -1288,8 +1291,8 @@ def _mosaic_captioned(roles: dict[str, Content], theme: Theme) -> Placement:
         placement.boxes["title"] = (Box(x=band.x + 48, y=16, w=band.w - 96, h=band.h - 32), "band title")
     bands = {
         "caption_1": Box(x=0, y=half - seam / 2 - _CAPTION_BAND, w=third, h=_CAPTION_BAND),
-        "caption_2": Box(x=0, y=_CAPTION_BAND_TOP, w=third, h=_CAPTION_BAND),
-        "caption_3": Box(x=third, y=_CAPTION_BAND_TOP, w=WIDTH - third, h=_CAPTION_BAND),
+        "caption_2": Box(x=0, y=bottom - _CAPTION_BAND, w=third, h=_CAPTION_BAND),
+        "caption_3": Box(x=third, y=bottom - _CAPTION_BAND, w=WIDTH - third, h=_CAPTION_BAND),
     }
     for role, band in bands.items():
         if role in roles:
