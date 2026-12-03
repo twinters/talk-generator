@@ -853,6 +853,29 @@ def test_a_diagrams_picture_in_its_place_is_generated_first_from_the_prompt_the_
     assert not kinds.box_picture_slot().generate
 
 
+def test_a_diagram_that_tries_a_picture_first_keeps_a_picture_of_the_budget_for_it():
+    # (D120: a diagram's picture in its place comes first, as a last lesson's odd picture does; with none kept for it,
+    # it took the picture kept for the last lesson, whose slide comes last, and a hobby's picture had the one left)
+    import dataclasses
+
+    from talkgenerator.plan import kinds
+
+    venn = _recipe("Venn Diagram")
+    tried = dataclasses.replace(venn, picture_first=True)
+    lesson = _recipe("Last Lesson")
+    picture = tried.sources()[-1]
+    assert tried.sources()[:-1] == venn.sources() and isinstance(picture, ImageSlot) and picture.generate_first
+    talk = generation.ImageGeneration(FakePainter(), ImageBudget(max_images=2))
+    talk.reserve(source for recipe in (tried, lesson) for source in recipe.sources())
+    rng = random_util.Rng(1)
+    hobby = talk.wish(HOBBY, "image", generation.FIRST, "a goose's hobby", rng)
+    diagram = talk.wish(picture, kinds.PICTURE, generation.FIRST, "a goose in a suit", rng)
+    last = talk.wish(dict(lesson.slots())["image"], "image", generation.FIRST, "a goose on a throne", rng)
+    assert hobby is not None and diagram is not None and last is not None
+    assert not talk._grant(hobby)  # (the two whose pictures come first have the budget)
+    assert talk._grant(diagram) and talk._grant(last)
+
+
 def test_a_talk_that_generates_pictures_has_more_of_the_slides_whose_pictures_are_their_jokes():
     from talkgenerator.images import context as image_context
     from talkgenerator.schema import presentation_schema

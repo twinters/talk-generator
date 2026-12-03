@@ -392,6 +392,14 @@ class Recipe:
         ]
         return own + [(slot, box_picture_slot()) for slot in self.optional_slots() if slot not in self.omit]
 
+    def sources(self) -> list[ImageSlot | ContentSource]:
+        """What every picture the slide may show asks for: its image slots' (see slots), then the one it tries first
+        in its place, when it tries one (see PictureFirst), which a talk that generates pictures keeps some of its
+        budget for too (D120)."""
+        first = KINDS[self.kind].picture_first
+        tried: list[ImageSlot | ContentSource] = [first.slot()] if first is not None and self.picture_first else []
+        return [source for _, source in self.slots()] + tried
+
     def optional_slots(self) -> list[str]:
         """The image slots that may stay empty when nothing is found for them: the pictures of its boxes."""
         return [BoxPictures.slot(box) for box in self.pictures]

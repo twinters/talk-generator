@@ -1613,10 +1613,11 @@ class PresentationSchema:
             )
         # (an agenda announces some of the slides after it, which pick its items up: D80)
         planned = prompt.agenda_cues(planned)
-        # (and a talk that generates pictures keeps some of its budget for the slots whose pictures come first: D80)
+        # (and a talk that generates pictures keeps some of its budget for the slots whose pictures come first, D80, a
+        # diagram's picture in its place among them, D120)
         generation = image_context.current().generation
         if generation is not None:
-            generation.reserve(source for slide in planned.values() for _, source in slide.recipe.slots())
+            generation.reserve(source for slide in planned.values() for source in slide.recipe.sources())
         talk = _PlannedTalk(
             picks,
             planned,
