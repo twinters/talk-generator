@@ -163,9 +163,24 @@ def make_talk(
     }
 
 
-# What a twin's vision pick asks for with `pick="intrigue"` (see make_twins): where talkgenerator.images.vision asks for
-# the candidate that comes closest to what a picture is to show, these ask for the one an improviser can do the most
-# with, next to what the slide says
+# What a twin's vision pick asks for (see make_twins), whatever talkgenerator.images.vision asks for now: with
+# `pick="closest"`, the candidate that comes closest to what a picture is to show, as the vision pick asked before D118
+CLOSEST_SYSTEM = (
+    "You pick pictures for the slides of a funny talk. You're shown a contact sheet of candidate pictures, one row for "
+    "each picture a slide needs, and you say which candidate of each row shows what that slide's picture is meant to "
+    "show."
+)
+CLOSEST_INSTRUCTIONS = (
+    "The contact sheet has one row for each picture below, one under another: on the left of each row, its number and "
+    'what it asks for, and then its candidates, each labelled with the row\'s number and a letter (such as "3B").\n\n'
+    "For each row, say in a few words what each of its candidates shows, and then pick the candidate that comes "
+    "closest to what the row asks for: its subject first (the thing, animal, person or place), then the rest of it, "
+    "and how well it goes with what the slide says. A candidate that shows the subject beats none, even without the "
+    "rest; between two that come as close, pick the clearer picture, without large text, watermarks or collages. "
+    'Answer "none" for a row only when none of its candidates shows its subject at all.\n\nThe rows:\n'
+)
+# ...and with `pick="intrigue"`, the one an improviser can do the most with, next to what the slide says, as it asks
+# since D118
 INTRIGUE_SYSTEM = (
     "You pick pictures for the slides of a funny talk, which an improviser presents without having seen the slides "
     "before, explaining each picture as if they had chosen it. You're shown a contact sheet of candidate pictures, one "
@@ -197,7 +212,7 @@ def make_twins(
     """Make the setup's talk, and its twins, in one process: the talk as make_talk does, recording its model's answers
     on a cassette (<id>.cassette.json), and then each twin into its own folder from those answers, with a vision pick
     by the model `vision` names, asking for what the twin's pick says: "closest", the candidate closest to what the
-    picture is to show, as talkgenerator asks, or "intrigue" (INTRIGUE_INSTRUCTIONS). The searches get the same answers
+    picture is to show (CLOSEST_INSTRUCTIONS), or "intrigue" (INTRIGUE_INSTRUCTIONS). The searches get the same answers
     every time (http_util.same_answers), so the decks differ only where a pick took a runner-up: a judge comparing two
     of them judges the picks alone. Returns what each talk cost (a twin's counts its replayed answers as recorded, so
     its vision request costs the difference), the twins' in "twins"."""
@@ -206,10 +221,7 @@ def make_twins(
     from talkgenerator.llm.replay import ReplayProvider
     from talkgenerator.util import http_util
 
-    asks = {
-        "closest": (vision_pick.SYSTEM, vision_pick._INSTRUCTIONS),
-        "intrigue": (INTRIGUE_SYSTEM, INTRIGUE_INSTRUCTIONS),
-    }
+    asks = {"closest": (CLOSEST_SYSTEM, CLOSEST_INSTRUCTIONS), "intrigue": (INTRIGUE_SYSTEM, INTRIGUE_INSTRUCTIONS)}
     for _, pick in twins:
         if pick not in asks:
             raise ValueError(f"A vision pick asks for the closest candidate or the most intriguing, not {pick!r}")
