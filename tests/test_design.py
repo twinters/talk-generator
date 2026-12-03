@@ -482,7 +482,10 @@ def test_no_layout_comes_twice_in_a_row_and_every_one_passes_the_design_checks(i
         for made in (_runs, _d80_runs):
             deck = made(seed, _theme(family, seed)).to_deck()
             layouts = [slide.layout for slide in deck.slides]
-            assert all(before != after for before, after in itertools.pairwise(layouts)), layouts
+            # (but for a layout that repeats: the band across a full picture's top, D113)
+            assert all(before != after or engine.repeats(before) for before, after in itertools.pairwise(layouts)), (
+                layouts
+            )
             assert check_design(deck) == [], (family, seed, made.__name__)
 
 
@@ -599,18 +602,24 @@ def _with_long_words(kind):
 
 @pytest.mark.parametrize("family", FAMILIES)
 @pytest.mark.slow
-def test_long_words_fit_the_older_layouts_in_every_theme(images, family):
-    fitting = {kind: engine.layouts_for(_with_long_words(kind).to_deck_slide()) for kind in _OLDER_KINDS}
-    # (each in a run as long as the layouts that fit it, so that every one of them comes up)
-    made = [_with_long_words(kind) for kind in _OLDER_KINDS for _ in fitting[kind]]
+def test_long_words_fit_the_older_layouts_in_every_theme(images, family, monkeypatch):
+    every = dict(engine._LAYOUTS)
+    pairs = [
+        (kind, name) for kind in _OLDER_KINDS for name in engine.layouts_for(_with_long_words(kind).to_deck_slide())
+    ]
     seen = set()
-    for seed in range(3):
-        deck = _deck_of(made, _theme(family, seed), seed)
+    # (each kind in each of the layouts that fit it, a deck of its own each, in the theme as one of three seeds has
+    # it: a picked run of them would have the band across a full picture's top over and over, as it may since D113)
+    for index, (kind, name) in enumerate(pairs):
+        made = _with_long_words(kind)
+        slide_type = made.to_deck_slide().type  # (kinds share types: a history quote's is two columns')
+        monkeypatch.setitem(engine._LAYOUTS, slide_type, tuple(each for each in every[slide_type] if each.name == name))
+        deck = _deck_of([made], _theme(family, index % 3), index % 3)
         # (a title slide's layout is named for its theme's alignment, as v5/title-left)
         seen |= {"v5/title" if slide.type == "title" else slide.layout for slide in deck.slides}
         # (a Venn diagram's labels too: they go beside its circles, as they don't fit in them)
-        assert [finding for finding in check_design(deck) if finding.check == "overflow"] == [], (family, seed)
-    assert {layout for layouts in fitting.values() for layout in layouts} <= seen
+        assert [finding for finding in check_design(deck) if finding.check == "overflow"] == [], (family, kind, name)
+    assert {name for _, name in pairs} <= seen
 
 
 def _with_fonts(theme, heading, body, uppercase=False):

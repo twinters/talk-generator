@@ -440,9 +440,9 @@ def lay_out_slide(
 ) -> DeckSlide:
     """The slide (the number-th of its deck, from 0, of total slides, if that's known) in one of the layouts that fit
     it and its theme, picked with its random generator: not the previous slide's layout if another one fits, and less
-    likely the more often the deck has had it already (used), but for a layout that repeats (D113); with its theme's own decoration (see
-    talkgenerator.design.motifs), which numbers it ("7/12"), unless it's not to be numbered (a spare slide, which is
-    none of the deck's)."""
+    likely the more often the deck has had it already (used), but for a layout that repeats (D113); with its theme's
+    own decoration (see talkgenerator.design.motifs), which numbers it ("7/12"), unless it's not to be numbered (a
+    spare slide, which is none of the deck's)."""
     from talkgenerator.design import motifs  # (here: motifs draw with this module's layouts and specs)
 
     layouts = [layout for layout in _LAYOUTS.get(slide.type, ()) if layout.for_family(theme.family)]
