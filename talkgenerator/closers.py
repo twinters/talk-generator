@@ -185,11 +185,14 @@ def product_line(ending: Ending) -> str:
 DEFAULT: Final = Closer(said("thanks"), presenter, said("questions"))
 
 
-def of(talk_format: Any) -> Closer:
-    """The closer of a talk format (talkgenerator.schema.formats.Format): its own, or else DEFAULT (and for no format,
-    a TED-like talk's, DEFAULT too)."""
-    own = getattr(talk_format, "closer", None)
-    return own if isinstance(own, Closer) else DEFAULT
+def of(talk_format: Any, persona: Any = None) -> Closer:
+    """The closer of a talk format (talkgenerator.schema.formats.Format): its own, or else its persona's, if it has one
+    (talkgenerator.personas.Persona.closer: a best man's toast's, D116), or else DEFAULT (and for no format, a TED-like
+    talk's, the persona's or DEFAULT too)."""
+    for found in (getattr(talk_format, "closer", None), getattr(persona, "closer", None)):
+        if isinstance(found, Closer):
+            return found
+    return DEFAULT
 
 
 def contact(presenter: str | None, title: str | None, topic: str, language: str = "en") -> str:

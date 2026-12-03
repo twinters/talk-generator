@@ -59,7 +59,7 @@ from talkgenerator.llm.providers import NoneProvider
 from talkgenerator.models.deck import Fact
 from talkgenerator.models.plan import SlidePlan, TalkPlan
 from talkgenerator.models.theme import Theme
-from talkgenerator.personas import Persona
+from talkgenerator.personas import PERSONAS, Persona
 from talkgenerator.plan import languages, prompt
 from talkgenerator.plan.kinds import (
     KINDS,
@@ -1474,10 +1474,11 @@ class PresentationSchema:
         return None, slide_deck
 
     def _closer(self, slide_deck: SlideDeck, topic: str) -> slides.Slide:
-        """The talk's closer (D76: see talkgenerator.closers): its format's (or the TED-like talk's), in its
-        language, from its presenter's name, its title and its topic."""
+        """The talk's closer (D76: see talkgenerator.closers): its format's (or its persona's, or the TED-like
+        talk's), in its language, from its presenter's name, its title and its topic."""
         ending = closers.Ending.of(slide_deck.language, slide_deck.presenter, slide_deck.title, topic)
-        slide = closers.of(self.format).slide(ending)
+        persona = PERSONAS.get(slide_deck.persona.name) if slide_deck.persona is not None else None
+        slide = closers.of(self.format, persona).slide(ending)
         slide.set_note("The closer, after the talk's last slide (D76)")
         return slide
 

@@ -42,6 +42,7 @@ from dataclasses import dataclass, field, replace
 from functools import cache
 from typing import Any, Final
 
+from talkgenerator.closers import Closer, presenter, said
 from talkgenerator.models.deck import TalkPersona
 from talkgenerator.names import Nudge
 from talkgenerator.util import random_util
@@ -89,6 +90,9 @@ class Persona:
     # What the presenter may have been, of which the talk's dice pick one, for {past} in the voice, the angles and the
     # job hint (see lived): a retiree worked as a mail carrier, or as a lighthouse keeper. None for most personas.
     pasts: tuple[str, ...] = ()
+    # Its talks' closer (see talkgenerator.closers), where their format has none of its own (the TED-like talk's "Thank
+    # you!" and "Questions?"): a best man's toast ends on the happy couple, as a wedding's does (D116). None for most.
+    closer: Closer | None = None
 
     def weight(self, tags: Iterable[str]) -> float:
         """How many times as often a slide generator with these tags comes up in the persona's talks: the product of
@@ -1087,6 +1091,9 @@ PERSONAS: Final[dict[str, Persona]] = {
             },
             looks={"weird": "old-photos", "neutral": "wholesome"},
             formats={"wedding": 32, "keynote": 1.2},
+            # (a toast that ended on "Thank you!" and "Questions?" was off-tone, a judge looking at talks as an
+            # improviser found, on 13 of 17 talks, where other closers were on 4 of 235: D116)
+            closer=Closer(said("happy_couple"), presenter),
         ),
         Persona(
             "game_show_host",

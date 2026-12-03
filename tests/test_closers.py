@@ -12,7 +12,7 @@ import re
 import pytest
 from pydantic import TypeAdapter
 
-from talkgenerator import closers, generator
+from talkgenerator import closers, generator, personas
 from talkgenerator.checks.deck import check_deck
 from talkgenerator.checks.design import check_design
 from talkgenerator.design import engine, themes
@@ -154,6 +154,17 @@ def test_a_format_defines_its_closer_from_talkgenerators_words_its_own_or_the_ta
         closers.said("abracadabra")
 
 
+def test_a_best_mans_toast_ends_on_the_happy_couple_where_its_format_has_no_closer():
+    # (a toast that ended on "Thank you!" and "Questions?" was off-tone on 13 of 17 talks, a judge found: D116)
+    best_man = personas.persona("best_man")
+    assert _said(closers.of(None, best_man)) == {"title": "To the happy couple!", "subtitle": "Ann Example"}
+    assert closers.of(formats.Format(brief=""), best_man) is best_man.closer
+    assert closers.of(None, personas.persona("startup_founder")) is closers.DEFAULT  # (most have none)
+    assert closers.of(academic.ACADEMIC, best_man) is academic.ACADEMIC.closer  # (a format's own goes first)
+    for code in languages.LANGUAGES:
+        assert _said(best_man.closer, code)["title"].strip(), code
+
+
 def test_a_closer_is_marked_and_of_a_type_of_its_own():
     slide = closers.DEFAULT.slide(closers.Ending.of(presenter="Ann Example")).to_deck_slide()
     assert (slide.type, slide.layout, slide.closer) == ("closer", "classic/closer", True)
@@ -256,6 +267,11 @@ def test_a_talk_ends_with_its_closer_after_the_slides_it_asked_for(fake):
     assert _numbers(closer) == [] and check_deck(deck, NUM_SLIDES) == []
     assert "closer" in closer.notes  # (how it was made, for whoever reads the notes)
     assert len(render_pptx(deck).slides) == NUM_SLIDES + 1  # (the .pptx ends with it too)
+
+
+def test_a_best_mans_talk_ends_on_the_happy_couple(fake):
+    closer = _talk("none", theme="clean keynote", persona="best_man").slides[-1]
+    assert closer.closer and _texts(closer) == {"title": "To the happy couple!", "subtitle": "Ann Example"}
 
 
 def test_a_classic_decks_closer_has_no_number_where_its_slides_have_theirs(fake):
