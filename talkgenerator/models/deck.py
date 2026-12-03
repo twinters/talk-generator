@@ -125,8 +125,8 @@ class ImageAnalysis(_Data):
 
 
 # What a vision model made of the candidates for a picture's place, which it saw side by side: "picked" (it picked this
-# one over the finder's), "kept" (it picked the finder's own, this one), or "refused" (none of them shows what the slide
-# asked for, and the finder's stayed)
+# one over the finder's), "kept" (it picked the finder's own, this one), or "refused" (none of them could be tied to
+# what the slide asked for, and the finder's stayed)
 VisionVerdict = Literal["picked", "kept", "refused"]
 
 

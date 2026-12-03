@@ -1,5 +1,6 @@
 """The vision pick (docs/v5-plan.md, 10.3, item 4): a vision model looks at a few candidates for every picture of a
-talk, side by side, and picks the one that shows what its slide asked for, or none of them.
+talk, side by side, and picks the one its slide's presenter can do the most with (one that shows what the slide asked
+for, or something to tie to it, odd rather than bland: D118), or none of them.
 
 A talk has one only when it's asked for (generate_presentation's and stream_talk's vision_pick, --vision_pick), and
 only its planned slides take part (by a language model, or a plan), as their image queries say what a picture is to
@@ -14,8 +15,8 @@ show. Then:
    under another, with what the picture is to show beside it: the finder's picture and up to three runners-up, in an
    order the talk's seed shuffles (so a model can't favour the finder's by its place), each labelled with its row's
    number and a letter. One request, with the sheet and what each slide says, asks the vision model what each row's
-   candidates show, and which one comes closest to what it asked for, or none: one request a talk, however many
-   pictures it has (the first ten).
+   candidates show, and which one the presenter can do the most with next to what the slide says, or none: one
+   request a talk, however many pictures it has (the first ten).
 4. A picked runner-up takes the finder's picture's place once it passes the finder's checks (downloaded, or probed
    while the talk streams; not on another slide, nor nearly the same as a picture there), and a talk that streams
    hands the changed slides over again (slide.updated). A row it refused or didn't answer keeps the finder's picture,
@@ -88,19 +89,24 @@ _TEXT_FONT: Final = "data/fonts/AtkinsonHyperlegible-Regular.ttf"
 _LETTERS: Final = "ABCD"
 _THREADS: Final = 16  # (thumbnails, fetched as the slides are settled: about forty a talk)
 # What the model is told (what it picks among, and how to answer), and what a row says
+# The candidate the presenter can do the most with, odd rather than bland, and not merely the closest to what the
+# picture is to show (D118): on the same talks, a judge looking at them as an improviser preferred those picks to the
+# closest candidates on 20 of 24 talks, and to the finder's pictures on 21 of 24
 SYSTEM: Final = (
-    "You pick pictures for the slides of a funny talk. You're shown a contact sheet of candidate pictures, one row for "
-    "each picture a slide needs, and you say which candidate of each row shows what that slide's picture is meant to "
-    "show."
+    "You pick pictures for the slides of a funny talk, which an improviser presents without having seen the slides "
+    "before, explaining each picture as if they had chosen it. You're shown a contact sheet of candidate pictures, one "
+    "row for each picture a slide needs, and you say which candidate of each row gives the presenter the most to work "
+    "with."
 )
 _INSTRUCTIONS: Final = (
     "The contact sheet has one row for each picture below, one under another: on the left of each row, its number and "
     'what it asks for, and then its candidates, each labelled with the row\'s number and a letter (such as "3B").\n\n'
-    "For each row, say in a few words what each of its candidates shows, and then pick the candidate that comes "
-    "closest to what the row asks for: its subject first (the thing, animal, person or place), then the rest of it, "
-    "and how well it goes with what the slide says. A candidate that shows the subject beats none, even without the "
-    "rest; between two that come as close, pick the clearer picture, without large text, watermarks or collages. "
-    'Answer "none" for a row only when none of its candidates shows its subject at all.\n\nThe rows:\n'
+    "For each row, say in a few words what each of its candidates shows, and then pick the one the presenter can do "
+    "the most with, next to what the slide says: a picture that shows what the row asks for, or something the "
+    "presenter can tie to it in a sentence, and that is odd, surprising or funny to look at, rather than a bland "
+    "stock photo of the obvious. Between two that would do as well, pick the clearer picture, without large text, "
+    'watermarks or collages. Answer "none" for a row only when none of its candidates can be tied to what it asks '
+    "for.\n\nThe rows:\n"
 )
 
 

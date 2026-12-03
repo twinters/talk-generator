@@ -318,8 +318,9 @@ def _generate_presentation(
     talkgenerator.images.generation.
 
     vision_pick has a vision model look at a few candidates for every picture of the slides a language model writes,
-    side by side on one contact sheet, and pick the one that shows what the slide asked for (or none: the finder's
-    picture then stays), in one request a talk, once the last slide is settled: True for the talk's own model when it
+    side by side on one contact sheet, and pick the one the presenter can do the most with (one that shows what the
+    slide asked for, or something to tie to it, odd rather than bland; or none: the finder's picture then stays), in
+    one request a talk, once the last slide is settled: True for the talk's own model when it
     reads pictures (Claude, OpenAI, Gemini), else OpenRouter's free models that do (they need an OpenRouter key, and
     cost nothing but a request of the free tier's); or a model's spec, such as "anthropic:claude-haiku-5-5", or a
     provider. Off by default (None, False or "none"). The picks are in the deck (each picture's `vision`), its usage

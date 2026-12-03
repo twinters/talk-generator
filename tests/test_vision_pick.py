@@ -548,6 +548,15 @@ def test_the_request_asks_what_each_row_shows_and_a_letter_or_none_and_names_wha
     assert request.json_schema["required"] == ["1", "2"] and request.json_schema["additionalProperties"] is False
 
 
+def test_the_request_asks_for_the_candidate_the_presenter_can_do_the_most_with_not_the_closest():
+    # (D118: on the same talks, a judge preferred those picks to the closest candidates on 20 of 24)
+    rows = [_row("owl")]
+    request = vision.picking_request(rows, vision.contact_sheet(rows))
+    prompt = request.messages[0].content
+    assert "the presenter can do the most with" in prompt and "odd, surprising or funny" in prompt
+    assert "closest" not in prompt and "improviser" in (request.system or "")
+
+
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
