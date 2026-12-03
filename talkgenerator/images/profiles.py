@@ -153,10 +153,12 @@ FLAVOURS: Final[dict[str, Flavour]] = {
         Flavour(
             "weird",
             "odd, confusing and cursed pictures",
+            # (D95: without r/WTF and r/Weird, where a judge found nearly one picture in five unfit for a stage (gore, a
+            # fetish), nor r/notinteresting, the least intriguing; with r/mildlyinteresting and five more, whose picks
+            # for the same 60 queries were more playable, and none unfit)
             (
                 "hmmm",
                 "hmm",
-                "wtf",
                 "wtfstockphotos",
                 "weirdstockphotos",
                 "darkstockphotos",
@@ -167,8 +169,12 @@ FLAVOURS: Final[dict[str, Flavour]] = {
                 "EyeBleach",
                 "natureismetal",
                 "195",
-                "Weird",
-                "notinteresting",
+                "mildlyinteresting",
+                "whatisthisthing",
+                "WeWantPlates",
+                "AbsoluteUnits",
+                "CrappyDesign",
+                "ThriftStoreHauls",
             ),
         ),
         Flavour(

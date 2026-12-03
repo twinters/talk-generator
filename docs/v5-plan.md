@@ -1030,6 +1030,7 @@ The code refers to these decisions by number; numbers that no longer apply are l
 | D92 | An odd picture filling the slide, for the presenter to explain ("Full Screen Odd Picture", one a talk at most, in the middle of it): a weird picture from Reddit, or a weird stock photo in a talk without fair use, under a few words that set it up or none; in a talk that generates pictures, a generated odd scene first (D91). |
 | D93 | An open meme's left-out punchline shows "???" in its box (`memes.OPEN_PUNCHLINE`), as memes do for a step nobody knows: an empty box looked like a glitch. |
 | D94 | Slide weights by how playable a judge, looking at 48 talks' slides as an improviser would, found them: before and after and pick one weigh 1.2 (0.7 and 0.8 until then), a picture equation and What do you see? 1 (0.8), a gif with a title 1.5 (1); a meme of Reddit's filling the slide 0.3 (1), a bold statement, a real quote and a fun fact 0.6 (1). |
+| D95 | The weird flavour's subreddits: without r/WTF and r/Weird (a judge found nearly one of their picks in five unfit for a stage: gore, a fetish) and r/notinteresting (the least intriguing); with r/mildlyinteresting, r/whatisthisthing, r/WeWantPlates, r/AbsoluteUnits, r/CrappyDesign and r/ThriftStoreHauls. On 60 queries of odd pictures from 24 talks, the set with them picked more playable pictures (3.4 out of 5, where the old one's were 3.1) and the old one's five unfit pictures came from the three left out. |
 
 ## 18. Sources
 
