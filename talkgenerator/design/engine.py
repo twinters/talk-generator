@@ -1156,27 +1156,6 @@ def _full_image_corner(roles: dict[str, Content], theme: Theme) -> Placement:
     return _full_image_with("v5/full-image-corner", roles, theme, Box(x=56, y=690, w=1000, h=260), "panel title")
 
 
-def _full_image_beside(roles: dict[str, Content], theme: Theme) -> Placement:
-    """An upright picture at the slide's full height, on its right, and its title in the room the picture leaves on
-    its left, instead of on a band across it (D110: an upright picture over the whole slide left a bar on either side
-    of it, and a band across it covered its subject: a judge looking at talks as an improviser found a full picture's
-    title awkward on 27 of 65 portrait pictures, against 2 of 34 wide ones)."""
-    content = roles.get("content")
-    image = content.image if isinstance(content, ImageElement) else None
-    shape = image.width / image.height if image is not None and image.width and image.height else _UPRIGHT_SHAPE
-    width = HEIGHT * min(shape, 1.0)
-    placement = Placement("v5/full-image-beside", photo=True)
-    placement.boxes["content"] = (Box(x=WIDTH - width, y=0, w=width, h=HEIGHT), "quote")
-    placement.cover |= {"content"}  # (to the slide's edges, as its size says it, if a little off)
-    title = Box(x=MARGIN, y=MARGIN, w=WIDTH - width - 2 * MARGIN, h=HEIGHT - 2 * MARGIN - 100)
-    placement.boxes["title"] = (title, "side title")
-    placement.shapes += _decoration(theme.model_copy(update={"title_align": "left"}), title, gap=12)
-    return placement
-
-
-_UPRIGHT_SHAPE: Final = 0.75  # (a picture's width to its height, for one whose size isn't known)
-
-
 def _full_image_with(name: str, roles: dict[str, Content], theme: Theme, band: Box, spec: str) -> Placement:
     placement = Placement(name, photo=True)
     placement.boxes["content"] = (FULL, "quote")
@@ -1635,16 +1614,6 @@ def _beside_title(roles: dict[str, Content]) -> bool:
     long for the side (a compound, as Dutch and German have them, can be wider than the side is in a wide font)."""
     title = roles.get("title")
     return isinstance(title, TextElement) and all(len(word) <= 15 for word in title.text.split())
-
-
-def _upright(roles: dict[str, Content]) -> bool:
-    """Whether a full picture is upright, as tall as it's wide or taller (as its size says, when it's known), and its
-    title fits beside it."""
-    content = roles.get("content")
-    if not _beside_title(roles) or not isinstance(content, ImageElement):
-        return False
-    width, height = content.image.width, content.image.height
-    return bool(width and height) and width <= height
 
 
 def _beside_title_with_room(prefix: str, most: int, pictures: bool = True) -> Callable[[dict[str, Content]], bool]:
@@ -4567,8 +4536,6 @@ _LAYOUTS: Final[dict[str, tuple[_Layout, ...]]] = {
         # that's rare too since D106, against 11 of 72 for the band across the top)
         _Layout("v5/full-image-low", _full_image_low, 0.2, _titled),
         _Layout("v5/full-image-corner", _full_image_corner, 0.2, _titled),
-        # (an upright picture's title beside it, most of the time: D110)
-        _Layout("v5/full-image-beside", _full_image_beside, 4, _upright),
         _Layout("v5/full-image-framed", _full_image_framed, 0.8, _untitled),
     ),
     "two_column_image": (
