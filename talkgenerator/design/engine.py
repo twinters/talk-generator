@@ -1240,6 +1240,66 @@ def _halves_captioned(roles: dict[str, Content], theme: Theme) -> Placement:
 
 
 _CAPTION_BAND_TOP: Final = 820.0  # (a caption's band ends where a full-screen picture's low title band does)
+_CAPTION_BAND: Final = 150.0  # (a caption band's height)
+
+
+def _caption_band(placement: Placement, roles: dict[str, Content], theme: Theme, role: str, band: Box) -> None:
+    """A picture's caption on a band in the theme's surface colour, across the foot of the picture, which comes with
+    the caption."""
+    placement.overlays.append(
+        ShapeElement(
+            role=f"{role} band",
+            box=band,
+            color=theme.palette.surface,
+            opacity=BAND_OPACITY,
+            appears_on_click=_click(roles, role),
+        )
+    )
+    placement.boxes[role] = (Box(x=band.x + 48, y=band.y + 12, w=band.w - 96, h=band.h - 24), "band caption")
+
+
+def _mosaic_captioned(roles: dict[str, Content], theme: Theme) -> Placement:
+    """Three pictures as a mosaic (cropped to fill their parts): the first two one above the other in the slide's
+    left third, the third, the punchline, filling the two thirds on the right; seams between them in the theme's surface
+    colour, which come with the picture after them; each caption on a band across the foot of its picture, and the
+    title (if any) on a band across the third's top (D96: three pictures in boxes side by side filled a ninth of the
+    slide each, too small to make out from a room, as two did before D87)."""
+    placement = Placement("v5/columns-3-mosaic", photo=True)  # (pictures to the slide's edges: none of a box's frame)
+    third, half, seam = WIDTH / 3, HEIGHT / 2, 8.0
+    parts = {
+        "content_1": Box(x=0, y=0, w=third, h=half),
+        "content_2": Box(x=0, y=half, w=third, h=half),
+        "content_3": Box(x=third, y=0, w=WIDTH - third, h=HEIGHT),
+    }
+    for role, part in parts.items():
+        placement.boxes[role] = (part, "quote")
+    placement.cover |= set(parts)
+    surface = theme.palette.surface
+    for role, line in (
+        ("content_2", Box(x=0, y=half - seam / 2, w=third, h=seam)),
+        ("content_3", Box(x=third - seam / 2, y=0, w=seam, h=HEIGHT)),
+    ):
+        placement.overlays.append(
+            ShapeElement(role=f"seam before {role}", box=line, color=surface, appears_on_click=_click(roles, role))
+        )
+    if "title" in roles:
+        band = Box(x=third, y=0, w=WIDTH - third, h=170)
+        placement.overlays.append(ShapeElement(role="title band", box=band, color=surface, opacity=BAND_OPACITY))
+        placement.boxes["title"] = (Box(x=band.x + 48, y=16, w=band.w - 96, h=band.h - 32), "band title")
+    bands = {
+        "caption_1": Box(x=0, y=half - seam / 2 - _CAPTION_BAND, w=third, h=_CAPTION_BAND),
+        "caption_2": Box(x=0, y=_CAPTION_BAND_TOP, w=third, h=_CAPTION_BAND),
+        "caption_3": Box(x=third, y=_CAPTION_BAND_TOP, w=WIDTH - third, h=_CAPTION_BAND),
+    }
+    for role, band in bands.items():
+        if role in roles:
+            _caption_band(placement, roles, theme, role, band)
+    return placement
+
+
+def _pictures_all(roles: dict[str, Content]) -> bool:
+    """Whether all three of a three-column slide's contents are pictures (a quote can't fill a part as a picture does)."""
+    return all(isinstance(roles.get(f"content_{index}"), ImageElement) for index in (1, 2, 3))
 
 
 def _pictures_both(roles: dict[str, Content]) -> bool:
@@ -4480,6 +4540,7 @@ _LAYOUTS: Final[dict[str, tuple[_Layout, ...]]] = {
     "three_column_image": (
         _Layout("v5/columns-3", _columns(3)),
         _Layout("v5/columns-3-headed", _headed_columns(3), 0.8),
+        _Layout("v5/columns-3-mosaic", _mosaic_captioned, 1.5, _pictures_all),
     ),
     "chart": (
         _Layout("v5/chart", _chart),

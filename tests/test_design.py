@@ -514,6 +514,11 @@ def test_a_slide_gets_the_layouts_that_fit_its_elements(images):
     assert fitting(two) == ["v5/columns-2", "v5/columns-2-headed", "v5/columns-2-split"]
     both = slides.TwoColumnImageSlide("Cats", "Expectation", _image("wide"), "Reality", _image("wide"))
     assert fitting(both) == ["v5/columns-2", "v5/columns-2-headed", "v5/columns-2-halves", "v5/columns-2-split"]
+    # (and three pictures a mosaic, the third, the punchline, filling two thirds of the slide: D96)
+    three = slides.ThreeColumnImageSlide("Cats", "One", _image("wide"), "Two", _image("wide"), "Three", _image("wide"))
+    assert fitting(three) == ["v5/columns-3", "v5/columns-3-headed", "v5/columns-3-mosaic"]
+    quoted = slides.ThreeColumnImageSlide("Cats", "One", _image("wide"), "Two", _image("wide"), "Three", "A quote")
+    assert fitting(quoted) == ["v5/columns-3", "v5/columns-3-headed"]
     assert fitting(slides.FullImageSlide(None, _image("wide"))) == ["v5/full-image", "v5/full-image-framed"]
     titled = slides.FullImageSlide("Look at this", _image("wide"))
     assert fitting(titled) == ["v5/full-image", "v5/full-image-low", "v5/full-image-corner"]
