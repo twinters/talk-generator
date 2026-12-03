@@ -302,7 +302,10 @@ history_slide_generators_copyright_free = _register(
 
 
 # FULL SCREEN RELATED IMAGES
-# (Without an example: the free models wrote the example's teaser on every gif)
+# (Without an example: the free models wrote the example's teaser on every gif.) A gif with a title weighs one and a
+# half, and a meme of Reddit's filling the slide three tenths (D94: one each until then): of the slides of 48 talks a
+# judge looked at as an improviser would, the gifs with a title were among the most playable (4.3 out of 5), and
+# Reddit's memes among the least (2.3: words to read, a joke told already, now and then a hateful one)
 _TEASER = "two to four words of your own that build up to the gif, or empty for none"
 
 # An odd picture filling the slide, for the presenter to explain (D92): the punchline an improviser sets up before
@@ -344,6 +347,7 @@ single_image_slide_generators = _register(
         SlideGeneratorData(
             # slide_templates.generate_image_slide(
             slide_generator_types.ImageSlideGenerator.of(cg.default_slide_title_generator, cg.combined_gif_generator),
+            weight_function=ConstantWeightFunction(1.5),
             tags=["single_image", "gif"],
             name="Single Image Gif",
             llm=Recipe("image", (cg.combined_gif_generator,), brief="A gif with a title"),
@@ -351,6 +355,7 @@ single_image_slide_generators = _register(
         SlideGeneratorData(
             # slide_templates.generate_full_image_slide(
             slide_generator_types.FullImageSlideGenerator.of(NoneGenerator(), cg.meme_reddit_image_generator),
+            weight_function=ConstantWeightFunction(0.3),
             tags=["full_image", "meme"],
             name="Full Screen Meme",
             llm=Recipe(
@@ -443,6 +448,11 @@ _ANECDOTE = Recipe(
     hints={"text": "the title of the anecdote: a few words that start with 'The time I' and say what happened"},
 )
 
+# A bold statement and a real quote over a photo weigh six tenths (D94: one until then), as a judge who looked at 48
+# talks' slides as an improviser would found them among the least playable (2.0 and 2.2 out of 5): a sentence to read
+# out over a calm photo that gives nothing to explain
+STATEMENT_WEIGHT: Final = 0.6
+
 statement_slide_generators = _register(
     "statement",
     [
@@ -465,6 +475,7 @@ statement_slide_generators = _register(
                 text_generator=cg.wikihow_bold_statement_generator,
                 background_image_generator=cg.statement_backdrop_generator,
             ),
+            weight_function=ConstantWeightFunction(STATEMENT_WEIGHT),
             tags=["bold_statement", "statement"],
             name="Wikihow Bold Statement",
             llm=_BOLD_STATEMENT,
@@ -475,7 +486,7 @@ statement_slide_generators = _register(
                 text_generator=cg.short_quote_generator,
                 background_image_generator=cg.statement_backdrop_generator,
             ),
-            weight_function=ConstantWeightFunction(1),
+            weight_function=ConstantWeightFunction(STATEMENT_WEIGHT),
             tags=["quote", "statement"],
             name="Quote",
             llm=_REAL_QUOTE,
@@ -503,6 +514,7 @@ statement_slide_generators_copyright_free = _register(
                 text_generator=cg.wikihow_bold_statement_generator,
                 background_image_generator=cg.statement_backdrop_generator,
             ),
+            weight_function=ConstantWeightFunction(STATEMENT_WEIGHT),
             tags=["bold_statement", "statement"],
             name="Wikihow Bold Statement (CRF)",
             llm=_BOLD_STATEMENT,
@@ -513,6 +525,7 @@ statement_slide_generators_copyright_free = _register(
                 text_generator=cg.short_quote_generator,
                 background_image_generator=cg.statement_backdrop_generator,
             ),
+            weight_function=ConstantWeightFunction(STATEMENT_WEIGHT),
             tags=["quote", "statement"],
             name="Quote (CRF)",
             llm=_REAL_QUOTE,
@@ -1037,12 +1050,17 @@ _FUN_FACT_BRIEF = "A fun fact about the concept: something absurd, stated as cer
 _ONE_STAR = "how many stars the {which} and last reviewer gives: 1, the one-star review that's the punchline"
 
 
+# (six tenths since D94, one until then: a judge who looked at 48 talks' slides as an improviser would found the fun
+# facts among the least playable, at 2.4 out of 5, a sentence to read out)
+FUN_FACT_WEIGHT: Final = 0.6
+
+
 def _fun_fact(photo, suffix: str = "") -> list[SlideGeneratorData]:
     return [
         _drawn(
             slide_texts.fun_fact(photo),
             slides.FunFactSlide,
-            _middle(1),
+            _middle(FUN_FACT_WEIGHT),
             ["fun_fact"],
             f"Fun Fact{suffix}",
             Recipe(
@@ -1433,12 +1451,14 @@ _INKBLOT = (
     "An inkblot that talkgenerator draws, as a Rorschach test has them, for the audience to say what they see in it and "
     "the presenter to explain what everyone should see"
 )
+# (more of them since D94: before and after, pick one and a picture equation were the most playable slides of 48
+# talks a judge looked at as an improviser would, at 4.3 to 4.7 out of 5)
 PICTURE_PROMPT_WEIGHTS: Final[dict[str, float]] = {
     "exhibit": 1,
-    "pick_one": 0.8,
-    "equation": 0.8,
-    "what_do_you_see": 0.8,
-    "before_after": 0.7,
+    "pick_one": 1.2,
+    "equation": 1,
+    "what_do_you_see": 1,
+    "before_after": 1.2,
 }
 
 
