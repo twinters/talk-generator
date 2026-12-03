@@ -316,17 +316,18 @@ def test_the_dice_avoid_a_template_the_talk_has_already():
     assert RECIPE.varied(random_util.Rng(1), avoid=every).queries["template"] in every
 
 
-def test_a_talk_never_has_the_same_template_twice(monkeypatch):
-    # (two memes are allowed now: the second would repeat the first one's picture, and come out classic)
+def test_a_talk_has_one_meme_at_most(monkeypatch):
+    # (a talk's second meme was judged repetitive on 17 of 23 talks that had two, by a judge looking at talks as an
+    # improviser: D114; two were allowed before, of templates of their own)
     default = get_schema("default")
     monkeypatch.setattr(type(default), "_ask", staticmethod(lambda llm, request, talk: None))
-    twice = 0
+    once = 0
     for seed in range(1, 301):
         talk = default._plan_talk(["cats"], ["cat"] * 10, random_util.Rng(seed), object(), "en", None, False)
         templates = [slide.recipe.queries["template"] for slide in talk.planned.values() if slide.recipe.kind == "meme"]
-        assert len(templates) == len(set(templates)), seed
-        twice += len(templates) == 2
-    assert twice >= 10  # (talks with two memes, whose templates had to differ)
+        assert len(templates) <= 1, seed
+        once += len(templates) == 1
+    assert once >= 60, once  # (talks with a meme)
 
 
 def _realized(recipe, texts, images=None, problems=None):
@@ -455,10 +456,10 @@ def test_previews_draw_a_meme(pictures):
 # FORMATS
 
 
-def test_memes_are_in_talks_that_allow_fair_use_twice_at_most():
+def test_memes_are_in_talks_that_allow_fair_use_once_at_most():
     default = get_schema("default")
     assert "Meme" in {generator.name for generator in default.slide_generators}
-    assert default._max_allowed_tags["caption_meme"] == 2 and default._max_allowed_tags["meme"] == 0.2
+    assert default._max_allowed_tags["caption_meme"] == 1 and default._max_allowed_tags["meme"] == 0.1  # (D114)
     assert "Meme" not in {generator.name for generator in get_schema("ted").slide_generators}
     assert classic.CLASSIC_ROLES["meme"]["template"] == "template" and "template" not in classic.TEXT_ROLES
 
@@ -477,7 +478,7 @@ def test_memes_come_up_in_most_talks_but_never_all_over_them():
         picks = default._pick_generators(10, random_util.Rng(seed))
         counts.append(sum(1 for pick in picks if pick is not None and pick.name == "Meme"))
     assert 0.45 <= sum(1 for count in counts if count) / len(counts) <= 0.7  # (one in five talks, before)
-    assert max(counts) == 2
+    assert max(counts) == 1  # (two until D114)
 
 
 @pytest.mark.parametrize(

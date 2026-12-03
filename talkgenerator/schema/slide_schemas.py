@@ -989,8 +989,9 @@ mockup_slide_generators_copyright_free = _register(
 # a classic talk, the template's own sentences about the slide's topic). They're among the funniest slides, so they
 # weigh seven times what the other middle slides weigh (four until D63 asked for more of them; five until the pictures
 # to explain shared the middle of a talk, D78, against which they keep their half of the talks): half of all 10-slide
-# talks have one (one in five did at first), and a talk has two at most (caption_meme), and two memes of any kind in ten
-# slides, Reddit's too (meme)
+# talks have one (one in five did at first), and a talk has one at most (caption_meme), and one meme of any kind in ten
+# slides, Reddit's too (meme); two of either until D114, when a judge looking at talks as an improviser found a talk's
+# second meme repetitive on 17 of the 23 talks that had two (they played 3.04 out of 5, a talk's only meme 3.39)
 _MEME_BRIEF = "A meme about the concept"
 MEME_WEIGHT = 7
 MEME_ROOM_SIZE = 30  # (the font size, in canvas pixels, at which a box's room is how long a caption is kept whole)
@@ -1917,7 +1918,7 @@ default_max_allowed_tags = {
     "quiz": 1,
     "social_post": 1,
     "news": 1,
-    "caption_meme": 2,  # (memes with live captions; and every meme, from Reddit too, two in ten slides: "meme")
+    "caption_meme": 1,  # (memes with live captions; and every meme, from Reddit too, one in ten slides: "meme", D114)
     "fun_fact": 1,
     "problem_slide": 1,  # (D69: one problem slide a talk, in every format: a pitch's problem part may have two slides)
     "acronym": 1,
@@ -1953,5 +1954,5 @@ default_max_allowed_tags = {
     "quote": 0.2,
     "statement": 0.2,
     "chart": 0.3,
-    "meme": 0.2,
+    "meme": 0.1,
 }
