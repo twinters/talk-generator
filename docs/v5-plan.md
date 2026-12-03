@@ -1015,6 +1015,7 @@ The code refers to these decisions by number; numbers that no longer apply are l
 | D86 | One chart in five tries a real chart from the internet first (`kinds.CHART_PICTURE_ODDS`), where three in four diagrams still try a weird picture, and a real chart of its own weighs 1 instead of 4: real charts were too dense to read at a glance, under a title that covered them, and decks lacked a chart of their own with odd words on its axes. |
 | D87 | Two captioned pictures can fill the slide's halves, cropped, with their captions on bands at their foot (`v5/columns-2-halves`, which comes up more often than the other two-picture layouts), in place of the zig-zag of rows, whose pictures filled a tenth of the slide each. |
 | D88 | Of the meme templates whose last caption is their punchline (`open` in `data/memes.json`, 29 of 46), half the memes leave it out for the presenter to fill in live (`slide_schemas.OPEN_MEME_ODDS`), the captions before it setting it up: memes whose captions were all written told their own joke. |
+| D89 | The memes flavour leaves out r/dankmemes and r/AdviceAnimals, whose memes were the least playable of any subreddit's, and hateful now and then. |
 
 ## 18. Sources
 

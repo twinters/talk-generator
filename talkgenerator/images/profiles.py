@@ -145,8 +145,6 @@ FLAVOURS: Final[dict[str, Flavour]] = {
                 "memes",
                 "MemeEconomy",
                 "wholesomememes",
-                "dankmemes",
-                "AdviceAnimals",
                 "comics",
                 "HistoryMemes",
                 "ProgrammerHumor",
