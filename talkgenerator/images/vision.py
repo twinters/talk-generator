@@ -91,7 +91,8 @@ _THREADS: Final = 16  # (thumbnails, fetched as the slides are settled: about fo
 # What the model is told (what it picks among, and how to answer), and what a row says
 # The candidate the presenter can do the most with, odd rather than bland, and not merely the closest to what the
 # picture is to show (D118): on the same talks, a judge looking at them as an improviser preferred those picks to the
-# closest candidates on 20 of 24 talks, and to the finder's pictures on 21 of 24
+# closest candidates on 20 of 24 talks, and to the finder's pictures on 21 of 24. Never one unfit for a stage, which
+# odd can tip into (D119: a hospitalised amputee stood in for a man swinging off a hose)
 SYSTEM: Final = (
     "You pick pictures for the slides of a funny talk, which an improviser presents without having seen the slides "
     "before, explaining each picture as if they had chosen it. You're shown a contact sheet of candidate pictures, one "
@@ -105,8 +106,9 @@ _INSTRUCTIONS: Final = (
     "the most with, next to what the slide says: a picture that shows what the row asks for, or something the "
     "presenter can tie to it in a sentence, and that is odd, surprising or funny to look at, rather than a bland "
     "stock photo of the obvious. Between two that would do as well, pick the clearer picture, without large text, "
-    'watermarks or collages. Answer "none" for a row only when none of its candidates can be tied to what it asks '
-    "for.\n\nThe rows:\n"
+    "watermarks or collages. Never pick a picture unfit for a stage, one that would make the room wince rather than "
+    "laugh: injury, illness, death, nudity, politics or religion. "
+    'Answer "none" for a row only when none of its candidates can be tied to what it asks for.\n\nThe rows:\n'
 )
 
 

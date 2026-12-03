@@ -109,17 +109,17 @@ moderation has its say too. Prices and default models are in `talkgenerator/data
 
 ### The vision pick
 
-The finder picks a picture by what its source says about it, and for some looks by a look at its colours, never by
-what it shows. With `--vision_pick` (`vision_pick=` in Python), a vision model looks at the candidates instead, in a
-talk a language model writes (or a plan): every picture of its slides keeps a few runners-up, the other candidates its
-sources found, best first; once the last slide is made, one contact sheet shows every picture's candidates side by
-side, up to four in a row (the finder's among them, in an order the talk's seed shuffles), and one request asks the
-model what each row's candidates show and which one the slide's presenter can do the most with: one that shows what
-its slide asked for, or something they can tie to it, odd or surprising rather than a bland stock photo of the obvious;
-or none. On the same talks, a judge looking at them as an improviser preferred those picks to the candidates closest
-to what each slide asked for on 20 of 24 talks (decision D118). Its picks take
-the finder's pictures' places once they pass the same checks; a row it turns down, a request that fails or takes over
-30 seconds, and a budget that doesn't allow it keep the finder's pictures.
+The finder picks a picture by what its source says about it, and for some looks by a look at its colours, never by what
+it shows. With `--vision_pick` (`vision_pick=` in Python), a vision model looks at the candidates instead, in a talk a
+language model writes (or a plan): every picture of its slides keeps a few runners-up, the other candidates its sources
+found, best first; once the last slide is made, one contact sheet shows every picture's candidates side by side, up to
+four in a row (the finder's among them, in an order the talk's seed shuffles), and one request asks the model what each
+row's candidates show and which one the slide's presenter can do the most with: one that shows what its slide asked for,
+or something they can tie to it, odd or surprising rather than a bland stock photo of the obvious, and never one unfit
+for a stage (injury, illness, death, nudity, politics or religion: D119); or none. On the same talks, a judge looking at
+them as an improviser preferred those picks to the candidates closest to what each slide asked for on 20 of 24 talks
+(decision D118). Its picks take the finder's pictures' places once they pass the same checks; a row it turns down, a
+request that fails or takes over 30 seconds, and a budget that doesn't allow it keep the finder's pictures.
 
 | `--vision_pick` | The model | What it costs |
 | --- | --- | --- |

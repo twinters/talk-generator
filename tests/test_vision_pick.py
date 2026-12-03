@@ -555,6 +555,8 @@ def test_the_request_asks_for_the_candidate_the_presenter_can_do_the_most_with_n
     prompt = request.messages[0].content
     assert "the presenter can do the most with" in prompt and "odd, surprising or funny" in prompt
     assert "closest" not in prompt and "improviser" in (request.system or "")
+    # (D119: and never one unfit for a stage, which odd can tip into)
+    assert "Never pick a picture unfit for a stage" in prompt
 
 
 @pytest.mark.parametrize(
