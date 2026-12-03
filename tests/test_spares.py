@@ -116,6 +116,8 @@ def test_a_spare_has_no_slide_number_where_the_talks_slides_have_theirs():
             assert _numbers(event.slide) == []
         elif isinstance(event, SlideReady) and event.slide.closer:  # (none either: none of the slides, D76)
             assert _numbers(event.slide) == []
+        elif isinstance(event, SlideReady) and event.slide.layout == "v5/columns-2-halves":
+            continue  # (D87's two pictures fill the slide's halves to its edges: they keep the decoration off)
         elif isinstance(event, SlideReady) and event.index > 0:  # (a title slide's big title can leave no room)
             assert _numbers(event.slide) == [(event.index + 1, NUM_SLIDES)]
 

@@ -107,7 +107,7 @@ def test_every_family_decorates_its_slides_and_passes_the_design_checks(images, 
 
 
 # The layouts whose photo fills a side of the slide, to its edges (or whose photos fill both sides, or a band across
-# it: D78's)
+# it: D78's; or the whole slide between them: D87's two captioned pictures in its halves and D96's mosaic of three)
 _SIDE_PHOTOS = frozenset(
     {
         "v5/big-number-side",
@@ -115,6 +115,8 @@ _SIDE_PHOTOS = frozenset(
         "v5/pick-one-split",
         "v5/before-after-split",
         "v5/what-do-you-see-band",
+        "v5/columns-2-halves",
+        "v5/columns-3-mosaic",
     }
 )
 
@@ -178,7 +180,7 @@ def test_a_kindergartens_title_has_scenery_and_its_slides_bunting(images):
         over_a_photo = any(
             isinstance(element, ImageElement) and element.box == engine.FULL for element in slide.elements
         )
-        if not over_a_photo:  # (no bunting over a photo across the slide)
+        if not over_a_photo and slide.layout not in _SIDE_PHOTOS:  # (no bunting over a photo across the slide)
             assert any(
                 element.points == geometry.pennant() for element in slide.elements if isinstance(element, ShapeElement)
             )

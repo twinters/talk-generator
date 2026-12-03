@@ -20,6 +20,8 @@ from tests.test_slide_types import _clicks, _deck, every_new_type
 
 # The families whose decoration frames pictures: stickers, hard shadows, windows, figure plates, tape, outlines
 FRAMING = ("kids", "brutalist", "hacker terminal", "blueprint", "chalkboard", "newspaper")
+# (but not D87's halves, whose pictures fill the slide's halves to its edges, without a box to frame)
+NO_FRAMES = frozenset({"v5/columns-2-halves"})
 
 
 def _theme(family, seed=1):
@@ -36,9 +38,14 @@ def _columns(count):
 @pytest.mark.parametrize("family", FRAMING)
 @pytest.mark.parametrize("count", [2, 3])
 def test_a_pictures_frame_belongs_to_it_and_comes_in_with_its_column(images, family, count):
-    for seed in range(1, 4):
+    boxed = 0
+    for seed in range(1, 9):
         (slide,) = _deck([_columns(count)], _theme(family, seed), seed).slides
         framed = {element.part_of for element in slide.elements if getattr(element, "part_of", None)}
+        if slide.layout in NO_FRAMES:
+            assert not framed, (family, seed, slide.layout)
+            continue
+        boxed += 1
         assert framed >= {f"content_{index}" for index in range(2, count + 1)}, (family, seed, slide.layout)
         for element in slide.elements:
             owner = getattr(element, "part_of", None)
@@ -51,13 +58,16 @@ def test_a_pictures_frame_belongs_to_it_and_comes_in_with_its_column(images, fam
                 assert reveal.opacity(slide, element, comes - 1) == 0.0
             else:
                 assert reveal.opacity(slide, element, 1) == reveal.DIMMED  # (dimming with its picture)
+    assert boxed >= 2, (family, count)
 
 
 @pytest.mark.parametrize("family", ["hacker terminal", "kids"])
 def test_powerpoint_shows_a_columns_frame_on_its_columns_click(images, family):
-    deck = _deck([_columns(2)], _theme(family))
+    decks = (_deck([_columns(2)], _theme(family, seed), seed) for seed in range(1, 9))
+    deck = next(deck for deck in decks if deck.slides[0].layout not in NO_FRAMES)  # (a layout with frames)
     (ppt_slide,) = render_pptx(deck).slides
-    (shown,) = _clicks(ppt_slide)  # (the second column's: the first is there from the start)
+    # (the last click is the second column's: the first column is there from the start, or comes with the title)
+    shown = _clicks(ppt_slide)[-1]
     names = set(shown)
     assert {"caption_2", "decoration"} <= names  # (its window, its sticker's border and shadow)
     assert any(name.startswith("Picture") for name in names)  # (and its picture)
