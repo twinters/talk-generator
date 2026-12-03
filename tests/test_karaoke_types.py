@@ -618,7 +618,9 @@ def test_every_format_has_them_once_at_most(format_name):
     for kind in KARAOKE:  # (in the middle of a talk: not the title, the presenter's introduction, or the end)
         weight = kinds[kind].get_weight_for
         assert weight(5, 10) > 0 == weight(1, 10) == weight(9, 10)
-    assert kinds["dare"].get_weight_for(5, 10) < kinds["acronym"].get_weight_for(5, 10)  # (one in a deck, at most)
+    # (a dare is rarer than most slides: one in a deck, at most; an acronym rarer still since D104, as a judge found
+    # it tedious)
+    assert kinds["acronym"].get_weight_for(5, 10) < kinds["dare"].get_weight_for(5, 10) < 1
     assert "diagram" in kinds["flowchart"].get_tags()  # (two diagrams in ten slides, at most)
     choices = external.recipes_of(schema)
     assert {external.default_recipe(choices, kind).recipe.kind for kind in KARAOKE} == set(KARAOKE)
