@@ -17,6 +17,10 @@ asked before D118 (closest), the one an improviser can do the most with, as it a
 nothing unfit for a stage, as it asks since D119 (stage); or none (none). --twin-images gives each twin an image
 generator of its own: after talks made with --images dry:openai, twins with --pick none --twin-images openai paint
 what those talks kept stock photos for, so that versus.py judges the painted pictures alone.
+
+--replay <tag> makes the talks again from the answers that tag's talks recorded (a round made with --twin keeps them),
+asking no model, with talkgenerator as it is now (see shared.replay_talk): with --images dry:<generator>, what a change
+does to which pictures the same talks ask for and get, for nothing.
 """
 
 from __future__ import annotations
@@ -49,8 +53,11 @@ def main() -> int:
         "--pick", default="closest", help="what each twin's pick asks for: closest, intrigue, stage, none"
     )
     parser.add_argument("--twin-images", default="", help="each twin's image generator, comma-separated (the talks')")
+    parser.add_argument("--replay", default="", help="a tag whose recorded answers make the talks, asking no model")
     parser.add_argument("--one", default="", help=argparse.SUPPRESS)  # (a child process: one setup)
     args = parser.parse_args()
+    if args.replay and args.twin:
+        parser.error("--replay makes talks without twins")
     model = shared.MODELS.get(args.model, args.model)
     vision = shared.MODELS.get(args.vision, args.vision) or model
     twin_tags = [tag for tag in args.twin.split(",") if tag]
@@ -66,7 +73,10 @@ def main() -> int:
     folder.mkdir(parents=True, exist_ok=True)
     if args.one:
         setup = shared.setup(args.one)
-        if twin_tags:
+        if args.replay:
+            source = shared.WORK / args.replay
+            made = shared.replay_talk(setup, source, args.level, folder, args.images, args.slides)
+        elif twin_tags:
             twins = [
                 (shared.WORK / tag, pick, painter)
                 for tag, pick, painter in zip(twin_tags, picks, painters, strict=True)
@@ -86,6 +96,7 @@ def main() -> int:
         command += ["--model", model, "--level", args.level, "--images", args.images, "--slides", str(args.slides)]
         command += ["--twin", args.twin, "--vision", vision, "--pick", args.pick] if twin_tags else []
         command += ["--twin-images", args.twin_images] if twin_tags and args.twin_images else []
+        command += ["--replay", args.replay] if args.replay else []
         command += ["--one", name]
         done = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
         (folder / f"{name}.log").write_text(done.stderr, encoding="utf-8")

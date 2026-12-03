@@ -59,6 +59,10 @@ python scripts/deck_lab/versus.py --a base --b charts
   talk does (the same dice, the same grants) but paint none, twins with `--pick none --twin-images openai` paint what
   those talks kept stock photos for, so `versus.py` judges the painted pictures alone. A twin's talk is made in the
   same process as the first, as Reddit's answers aren't kept on disk.
+- `--replay <tag>` makes the talks again from the answers that tag's talks recorded (a round made with `--twin` keeps
+  them), asking no model, with talkgenerator as it is now. With `--images dry:<generator>` it shows, for nothing, what
+  a change does to which pictures the same talks ask for and get: compare the two tags' `<id>.prompts.jsonl`. Its
+  searches are made again, and Reddit's answers may have changed since, so its stock photos may differ.
 
 Outputs go to `scripts/deck_lab/work/`, which git ignores, with an HTTP cache of the lab's own. The keys come from the
 repository's `.env` (`ANTHROPIC_API_KEY`, and the picture sources' keys). An Opus talk takes about two minutes and

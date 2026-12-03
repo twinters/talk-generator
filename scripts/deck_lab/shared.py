@@ -261,6 +261,21 @@ def make_twins(
     return {**first, "model": model, "twins": made}
 
 
+def replay_talk(
+    setup: dict[str, Any], source: Path, level: str, folder: Path, images: str = "none", slides: int = 10
+) -> dict[str, Any]:
+    """Make the setup's talk again from the answers a round with twins recorded (source/<id>.cassette.json), asking no
+    model, with talkgenerator as it is now: to see what a change does to the same talk (with images dry:<generator>,
+    to which pictures it asks for and gets), for nothing. Its searches are made again, and Reddit's answers may have
+    changed since; its cost is 0, and what the answers cost when they were recorded is answers_cost."""
+    from talkgenerator.llm.replay import ReplayProvider
+    from talkgenerator.util import http_util
+
+    with http_util.same_answers():
+        made = make_talk(setup, ReplayProvider(source / f"{setup['id']}.cassette.json"), level, folder, images, slides)
+    return {**made, "cost": 0.0, "answers_cost": made.get("cost"), "replayed": source.name}
+
+
 # GENERATED PICTURES, KEPT: a talk that generates pictures keeps every wish (slot, look, why, what it's of, its
 # prompt) and every grant in work/<tag>/<id>.prompts.jsonl, for prompts.py to judge. A talk made with `--images dry`
 # asks for generated pictures as a talk with an image generator does (its plan writes their prompts, its slots make
