@@ -509,11 +509,11 @@ def test_a_slide_gets_the_layouts_that_fit_its_elements(images):
     def fitting(slide):
         return engine.layouts_for(slide.to_deck_slide())
 
-    # (a quote beside a picture never zig-zags into opposite corners: D80; two pictures may)
+    # (a quote beside a picture never fills half the slide as a picture does: two pictures may, D87)
     two = slides.TwoColumnImageSlide("Cats", "Expectation", _image("wide"), "Reality", "A quote, not a picture")
     assert fitting(two) == ["v5/columns-2", "v5/columns-2-headed", "v5/columns-2-split"]
     both = slides.TwoColumnImageSlide("Cats", "Expectation", _image("wide"), "Reality", _image("wide"))
-    assert fitting(both) == ["v5/columns-2", "v5/columns-2-headed", "v5/columns-2-rows", "v5/columns-2-split"]
+    assert fitting(both) == ["v5/columns-2", "v5/columns-2-headed", "v5/columns-2-halves", "v5/columns-2-split"]
     assert fitting(slides.FullImageSlide(None, _image("wide"))) == ["v5/full-image", "v5/full-image-framed"]
     titled = slides.FullImageSlide("Look at this", _image("wide"))
     assert fitting(titled) == ["v5/full-image", "v5/full-image-low", "v5/full-image-corner"]

@@ -137,6 +137,7 @@ SPECS: Final[dict[str, TextSpec]] = {
     "photo source": TextSpec("body", 36, 24, color="light", align="center", italic=True, on_photo=True),
     "band number": TextSpec("heading", 260, 96, align="center", heading=True, on_photo=True),
     "band label": TextSpec("body", 64, 30, align="center", anchor="top", on_photo=True),
+    "band caption": TextSpec("body", 60, 28, align="center", on_photo=True),
     "side number": TextSpec("heading", 240, 96, color="accent", align="left", anchor="bottom", heading=True),
     "source": TextSpec("body", 36, 24, color="muted", align="center", italic=True),
     "side source": TextSpec("body", 36, 24, color="muted", align="left", italic=True),
@@ -1211,30 +1212,38 @@ def _headed_columns(count: int) -> Callable[[dict[str, Content], Theme], Placeme
     return headed
 
 
-def _rows(roles: dict[str, Content], theme: Theme) -> Placement:
-    """The two one above the other, zig-zag: the first on the left with its caption on its right, the second on the
-    right with its caption on its left."""
-    placement = Placement("v5/columns-2-rows")
-    top = _with_title(placement, roles, theme) if "title" in roles else MARGIN
-    gap = 24
-    height = (_CONTENT_BOTTOM - top - gap) / 2
-    content_width = 640  # (most pictures are landscape: a narrower box keeps them by their captions)
-    caption_width = WIDTH - 2 * MARGIN - content_width - _GAP
-    rows = (
-        (MARGIN, MARGIN + content_width + _GAP, "side caption"),
-        (WIDTH - MARGIN - content_width, MARGIN, "side caption right"),
-    )
-    for index, (content_x, caption_x, caption_spec) in enumerate(rows, 1):
-        y = top + (index - 1) * (height + gap)
-        spec = _content_spec(roles.get(f"content_{index}"), caption_spec)
-        placement.boxes[f"content_{index}"] = (Box(x=content_x, y=y, w=content_width, h=height), spec)
-        placement.boxes[f"caption_{index}"] = (Box(x=caption_x, y=y, w=caption_width, h=height), caption_spec)
+def _halves_captioned(roles: dict[str, Content], theme: Theme) -> Placement:
+    """The two pictures filling the slide's halves (cropped to fill them), each caption on a band across the foot of
+    its half, which comes with it, and the title (if any) on a band across their top (D87: two pictures in boxes side
+    by side, or one above the other, filled a fifth of the slide each or less, too small to make out from a room)."""
+    placement = Placement("v5/columns-2-halves", photo=True)  # (pictures to the slide's edges: none of a box's frame)
+    _halves(placement, roles, theme, ("content_1", "content_2"))
+    placement.cover |= {"content_1", "content_2"}
+    if "title" in roles:
+        _band_title(placement, theme)
+    for index in (1, 2):
+        role = f"caption_{index}"
+        if role not in roles:
+            continue
+        band = Box(x=(index - 1) * WIDTH / 2, y=_CAPTION_BAND_TOP, w=WIDTH / 2, h=HEIGHT - 110 - _CAPTION_BAND_TOP)
+        placement.overlays.append(
+            ShapeElement(
+                role=f"{role} band",
+                box=band,
+                color=theme.palette.surface,
+                opacity=BAND_OPACITY,
+                appears_on_click=_click(roles, role),
+            )
+        )
+        placement.boxes[role] = (Box(x=band.x + 48, y=band.y + 12, w=band.w - 96, h=band.h - 24), "band caption")
     return placement
 
 
+_CAPTION_BAND_TOP: Final = 820.0  # (a caption's band ends where a full-screen picture's low title band does)
+
+
 def _pictures_both(roles: dict[str, Content]) -> bool:
-    """Whether both of a two-column slide's contents are pictures: a zig-zag of rows leaves a quote beside a historical
-    figure's portrait in the opposite corner, under a caption box that stays empty, with a lot of odd space (D80)."""
+    """Whether both of a two-column slide's contents are pictures: a quote can't fill half a slide as a picture does."""
     return all(isinstance(roles.get(f"content_{index}"), ImageElement) for index in (1, 2))
 
 
@@ -4465,7 +4474,7 @@ _LAYOUTS: Final[dict[str, tuple[_Layout, ...]]] = {
     "two_column_image": (
         _Layout("v5/columns-2", _columns(2)),
         _Layout("v5/columns-2-headed", _headed_columns(2), 0.8),
-        _Layout("v5/columns-2-rows", _rows, 0.8, _pictures_both),
+        _Layout("v5/columns-2-halves", _halves_captioned, 1.5, _pictures_both),
         _Layout("v5/columns-2-split", _split, 0.8),
     ),
     "three_column_image": (
