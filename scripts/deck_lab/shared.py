@@ -115,8 +115,8 @@ def make_talk(
     from talkgenerator import generator
     from talkgenerator.render import preview
 
-    if images == DRY:
-        _dry_run(folder / f"{setup['id']}.prompts.jsonl")
+    if images != "none":
+        _record_generation(folder / f"{setup['id']}.prompts.jsonl")
     out = folder / "_out" / setup["id"]
     _, slide_deck, saved = generator._generate_presentation(
         schema=setup.get("schema", "default"),
@@ -154,6 +154,9 @@ def make_talk(
     return {
         "id": setup["id"],
         "cost": getattr(usage, "cost_usd", None),
+        "images": getattr(usage, "images", 0),
+        "image_cost": getattr(usage, "image_cost_usd", 0.0),
+        "failed_images": getattr(usage, "failed_images", 0),
         "level": deck.llm_level,
         "model": deck.language_model,
         "persona": deck.persona.name if deck.persona else None,
@@ -210,70 +213,76 @@ def make_twins(
     model: str,
     level: str,
     folder: Path,
-    twins: list[tuple[Path, str]],
+    twins: list[tuple[Path, str, str]],
     vision: str,
     images: str = "none",
     slides: int = 10,
 ) -> dict[str, Any]:
     """Make the setup's talk, and its twins, in one process: the talk as make_talk does, recording its model's answers
-    on a cassette (<id>.cassette.json), and then each twin into its own folder from those answers, with a vision pick
-    by the model `vision` names, asking for what the twin's pick says: "closest", the candidate closest to what the
-    picture is to show (CLOSEST_INSTRUCTIONS), "intrigue" (INTRIGUE_INSTRUCTIONS) or "stage" (that, and nothing unfit
-    for a stage: STAGE_INSTRUCTIONS). The searches get the same answers
-    every time (http_util.same_answers), so the decks differ only where a pick took a runner-up: a judge comparing two
-    of them judges the picks alone. Returns what each talk cost (a twin's counts its replayed answers as recorded, so
-    its vision request costs the difference), the twins' in "twins"."""
+    on a cassette (<id>.cassette.json), and then each twin into its own folder from those answers. A twin is (its
+    folder, its pick, its image generator). Its vision pick, by the model `vision` names, asks for what its pick says:
+    "closest", the candidate closest to what the picture is to show (CLOSEST_INSTRUCTIONS), "intrigue"
+    (INTRIGUE_INSTRUCTIONS) or "stage" (that, and nothing unfit for a stage: STAGE_INSTRUCTIONS); with "none" it has
+    none. Its image generator is the talk's ("") or one of its own: after a talk made with `dry:<generator>`, which
+    paints nothing, a twin with that generator paints what the talk granted (see _dry_painter). The searches get the
+    same answers every time (http_util.same_answers), so the decks differ only where a pick took a runner-up, or a
+    painted picture a stock photo's place: a judge comparing two of them judges those alone. Returns what each talk
+    cost (a twin's counts its replayed answers as recorded, so its vision request costs the difference), the twins' in
+    "twins"."""
     from talkgenerator.images import vision as vision_pick
     from talkgenerator.llm.providers import provider_from_spec
     from talkgenerator.llm.replay import ReplayProvider
     from talkgenerator.util import http_util
 
-    asks = {
+    asks: dict[str, tuple[str, str] | None] = {
         "closest": (CLOSEST_SYSTEM, CLOSEST_INSTRUCTIONS),
         "intrigue": (INTRIGUE_SYSTEM, INTRIGUE_INSTRUCTIONS),
         "stage": (INTRIGUE_SYSTEM, STAGE_INSTRUCTIONS),
+        "none": None,
     }
-    for _, pick in twins:
+    for _, pick, _ in twins:
         if pick not in asks:
-            raise ValueError(f"A twin's pick is closest, intrigue or stage, not {pick!r}")
+            raise ValueError(f"A twin's pick is closest, intrigue, stage or none, not {pick!r}")
     cassette = folder / f"{setup['id']}.cassette.json"
     cassette.unlink(missing_ok=True)
     made = []
     with http_util.same_answers():
         recording = ReplayProvider(cassette, record=provider_from_spec(model))
         first = make_talk(setup, recording, level, folder, images, slides)
-        for twin_folder, pick in twins:
+        for twin_folder, pick, painter in twins:
             twin_folder.mkdir(parents=True, exist_ok=True)
-            vision_pick.SYSTEM, vision_pick._INSTRUCTIONS = asks[pick]  # type: ignore[misc]
-            twin = make_talk(setup, ReplayProvider(cassette), level, twin_folder, images, slides, vision=vision)
-            made.append({**twin, "model": model, "vision": vision, "pick": pick})
+            ask = asks[pick]
+            if ask is not None:
+                vision_pick.SYSTEM, vision_pick._INSTRUCTIONS = ask  # type: ignore[misc]
+            picker = vision if ask is not None else None
+            twin_images = painter or images
+            twin = make_talk(setup, ReplayProvider(cassette), level, twin_folder, twin_images, slides, vision=picker)
+            made.append({**twin, "model": model, "vision": picker, "pick": pick, "images_by": twin_images})
     return {**first, "model": model, "twins": made}
 
 
-# A DRY RUN OF GENERATED PICTURES: a talk made with `--images dry` asks for generated pictures as a talk with an image
-# generator does (its plan writes their prompts, its slots make their wishes, its budget grants some), but its
-# generator paints nothing (each picture "fails", so its stock photo stays): work/<tag>/<id>.prompts.jsonl keeps every
-# wish (slot, look, why, what it's of, its prompt) and every grant, for prompts.py to judge, for nothing
+# GENERATED PICTURES, KEPT: a talk that generates pictures keeps every wish (slot, look, why, what it's of, its
+# prompt) and every grant in work/<tag>/<id>.prompts.jsonl, for prompts.py to judge. A talk made with `--images dry`
+# asks for generated pictures as a talk with an image generator does (its plan writes their prompts, its slots make
+# their wishes, its budget grants some), but its generator paints nothing (each picture "fails", so its stock photo
+# stays), for nothing. With `--images dry:<generator>` the dry generator stands in for that one, with its
+# capabilities and prices, so that its talk draws the same dice and grants the same pictures as a talk with that
+# generator: a twin made from its answers with that generator (make.py --twin-images) paints what it kept stock
+# photos for, and the two differ only there
 
 DRY = "dry"
+_KEEPING: dict[str, Any] = {"record": None, "lock": None}
 
 
-def _dry_run(record: Path) -> None:
-    import threading
-
-    from talkgenerator.images import generation
+def _dry_painter(like: str) -> Any:
+    """A generator that paints nothing, standing in for the one `like` names (its capabilities and prices), if any."""
     from talkgenerator.images.generators import providers
     from talkgenerator.images.generators.base import GenerationError, GeneratorCapabilities, ImageGenerator
 
-    record.unlink(missing_ok=True)
-    lock = threading.Lock()
-
-    def keep(entry: dict[str, Any]) -> None:
-        with lock, record.open("a", encoding="utf-8") as out:
-            out.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    real = providers.generator_from_spec(like) if like else None
 
     class DryPainter(ImageGenerator):
-        capabilities = GeneratorCapabilities(seed=True, instructions=True)
+        capabilities = real.capabilities if real is not None else GeneratorCapabilities(seed=True, instructions=True)
         terms = ("a lab's dry run", "")
 
         def __init__(self) -> None:
@@ -283,7 +292,28 @@ def _dry_run(record: Path) -> None:
             raise GenerationError("a dry run paints nothing")
 
         def estimate_cost(self, request):  # type: ignore[no-untyped-def]
-            return 0.0
+            return real.estimate_cost(request) if real is not None else 0.0
+
+    return DryPainter()
+
+
+def _record_generation(record: Path) -> None:
+    """Keep the wishes and grants of the talks made from now on in this process in record (and let `dry` be a
+    generator)."""
+    import threading
+
+    from talkgenerator.images import generation
+    from talkgenerator.images.generators import providers
+
+    record.unlink(missing_ok=True)
+    _KEEPING["record"] = record
+    if _KEEPING["lock"] is not None:  # (kept already, for the talk before this one: its twin's)
+        return
+    _KEEPING["lock"] = threading.Lock()
+
+    def keep(entry: dict[str, Any]) -> None:
+        with _KEEPING["lock"], _KEEPING["record"].open("a", encoding="utf-8") as out:
+            out.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
     wish, grant = generation.ImageGeneration.wish, generation.ImageGeneration._grant
 
@@ -330,7 +360,7 @@ def _dry_run(record: Path) -> None:
     generation.ImageGeneration.wish = wished  # type: ignore[method-assign]
     generation.ImageGeneration._grant = granted  # type: ignore[method-assign]
     if DRY not in providers.names():
-        providers.register(DRY, lambda model: DryPainter())
+        providers.register(DRY, _dry_painter)
 
 
 # WHAT A SLIDE IS MADE OF

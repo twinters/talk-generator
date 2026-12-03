@@ -6,14 +6,17 @@ Each talk runs in a process of its own (talkgenerator keeps state per talk) and 
 (<id>.deck.json and <id>.pptx), a picture of every slide (<id>/slide-01.png...), a contact sheet (<id>.sheet.png), what
 each slide is made of (<id>.slides.json), its log (<id>.log), and what the variant's talks cost (costs.json).
 --images takes an image generator spec (such as openai), for talks that generate some of their pictures; `dry` makes
-them ask for generated pictures with a generator that paints nothing (see shared.py), keeping what they asked for.
+them ask for generated pictures with a generator that paints nothing (see shared.py), keeping what they asked for, and
+`dry:<generator>` with one that stands in for that generator (its capabilities and prices).
 
 --twin <tag> makes every talk a second time, into work/<tag>/, from the first one's recorded answers and with a vision
 pick (talkgenerator.images.vision) by the model --vision names (the talks' own by default): the twins differ only in
 the pictures the pick changed, for versus.py to judge the pick alone (see shared.make_twins). Several tags, separated
 by commas, make a twin each, and --pick says what each one's pick asks for: the closest candidate, as talkgenerator
 asked before D118 (closest), the one an improviser can do the most with, as it asked from D118 (intrigue), or that and
-nothing unfit for a stage, as it asks since D119 (stage).
+nothing unfit for a stage, as it asks since D119 (stage); or none (none). --twin-images gives each twin an image
+generator of its own: after talks made with --images dry:openai, twins with --pick none --twin-images openai paint
+what those talks kept stock photos for, so that versus.py judges the painted pictures alone.
 """
 
 from __future__ import annotations
@@ -42,7 +45,10 @@ def main() -> int:
     parser.add_argument("--slides", type=int, default=10)
     parser.add_argument("--twin", default="", help="tags for every talk's twins with a vision pick, comma-separated")
     parser.add_argument("--vision", default="", help="the twins' vision pick's model (the talks' own by default)")
-    parser.add_argument("--pick", default="closest", help="what each twin's pick asks for: closest, intrigue, stage")
+    parser.add_argument(
+        "--pick", default="closest", help="what each twin's pick asks for: closest, intrigue, stage, none"
+    )
+    parser.add_argument("--twin-images", default="", help="each twin's image generator, comma-separated (the talks')")
     parser.add_argument("--one", default="", help=argparse.SUPPRESS)  # (a child process: one setup)
     args = parser.parse_args()
     model = shared.MODELS.get(args.model, args.model)
@@ -52,12 +58,19 @@ def main() -> int:
     picks = picks * len(twin_tags) if len(picks) == 1 else picks
     if len(picks) != len(twin_tags) and twin_tags:
         parser.error("--pick takes one value, or one for each --twin tag")
+    painters = args.twin_images.split(",")
+    painters = painters * len(twin_tags) if len(painters) == 1 else painters
+    if len(painters) != len(twin_tags) and twin_tags:
+        parser.error("--twin-images takes one value, or one for each --twin tag")
     folder = shared.WORK / args.tag
     folder.mkdir(parents=True, exist_ok=True)
     if args.one:
         setup = shared.setup(args.one)
         if twin_tags:
-            twins = [(shared.WORK / tag, pick) for tag, pick in zip(twin_tags, picks, strict=True)]
+            twins = [
+                (shared.WORK / tag, pick, painter)
+                for tag, pick, painter in zip(twin_tags, picks, painters, strict=True)
+            ]
             made = shared.make_twins(setup, model, args.level, folder, twins, vision, args.images, args.slides)
         else:
             made = shared.make_talk(setup, model, args.level, folder, args.images, args.slides)
@@ -72,13 +85,23 @@ def main() -> int:
         command = [sys.executable, *(["-P"] if sys.flags.safe_path else []), __file__, "--tag", args.tag]
         command += ["--model", model, "--level", args.level, "--images", args.images, "--slides", str(args.slides)]
         command += ["--twin", args.twin, "--vision", vision, "--pick", args.pick] if twin_tags else []
+        command += ["--twin-images", args.twin_images] if twin_tags and args.twin_images else []
         command += ["--one", name]
         done = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
         (folder / f"{name}.log").write_text(done.stderr, encoding="utf-8")
         line = next((line for line in done.stdout.splitlines() if line.startswith("RESULT ")), None)
         result = json.loads(line[7:]) if line else {"id": name, "error": done.stderr[-2000:]}
         result["seconds"] = round(time.monotonic() - started)
-        print(name, result.get("cost"), result.get("seconds"), "s", result.get("error", "")[-300:], flush=True)
+        painted = [twin.get("images", 0) for twin in result.get("twins", [])]
+        print(
+            name,
+            result.get("cost"),
+            result.get("seconds"),
+            "s",
+            painted or "",
+            result.get("error", "")[-300:],
+            flush=True,
+        )
         return result
 
     with ThreadPoolExecutor(args.jobs) as pool:
@@ -97,7 +120,12 @@ def main() -> int:
         earlier.update({result["id"]: result for result in made})
         costs.write_text(json.dumps(earlier, indent=1), encoding="utf-8")
         total = sum(result.get("cost") or 0 for result in made)
-        print(f"{where.name}: {len(made)} talks, ${total:.3f}")
+        painted = sum(result.get("images") or 0 for result in made)
+        paint = sum(result.get("image_cost") or 0 for result in made)
+        print(
+            f"{where.name}: {len(made)} talks, ${total:.3f}"
+            + (f", {painted} pictures painted, ${paint:.3f}" if painted else "")
+        )
     return 0
 
 
