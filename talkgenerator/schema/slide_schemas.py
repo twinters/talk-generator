@@ -1722,7 +1722,35 @@ native_diagram_slide_generators = _register(
     ],
 )
 
-# CONCLUSIONS
+# CONCLUSIONS: on a talk's last slide, two or three lessons from the talk in boxes, or one last life lesson over an
+# odd picture filling the slide (D99), as an improvised TED talk ends: on one lesson that links back to its title, for
+# the presenter to explain how the picture proves it. Conclusions in boxes shrank their pictures to a sixth or a ninth
+# of the slide, and a judge looking at talks as an improviser would asked for one big picture and one lesson most of all
+LAST_LESSON_WEIGHT: Final = 8000
+THREE_CONCLUSIONS_WEIGHT: Final = 6000  # (8000 until D99)
+_LAST_LESSON_HINTS = {
+    "title": "the talk's one last life lesson, as advice to the audience in three to six words of your own, that links "
+    "back to the talk's title: a new twist on it, never a recap",
+    "image_query": "an image search query for an odd picture that the presenter can explain as the lesson's proof: "
+    "something concrete and strange to do with the concept, in two to six plain English words",
+}
+_LAST_LESSON_BRIEF = (
+    "The talk's one last life lesson, over an odd picture filling the slide, for the presenter to explain how the "
+    "picture proves it"
+)
+
+
+def _last_lesson(slot: ImageSlot, name: str) -> SlideGeneratorData:
+    return SlideGeneratorData(
+        slide_generator_types.FullImageSlideGenerator.of(cg.conclusion_title_generator, slot),
+        weight_function=PeakedWeight((-1,), LAST_LESSON_WEIGHT, 0),
+        allowed_repeated_elements=10,
+        tags=["conclusion", "full_image"],
+        name=name,
+        llm=Recipe("full_image", (slot,), brief=_LAST_LESSON_BRIEF, hints=_LAST_LESSON_HINTS),
+    )
+
+
 conclusion_slide_generators = _register(
     "conclusion",
     [
@@ -1752,7 +1780,7 @@ conclusion_slide_generators = _register(
                 cg.weird_image_with_backup_generator,
                 cg.gif_with_backup_generator,
             ),
-            weight_function=PeakedWeight((-1,), 8000, 0),
+            weight_function=PeakedWeight((-1,), THREE_CONCLUSIONS_WEIGHT, 0),
             allowed_repeated_elements=10,
             tags=["conclusion"],
             name="3 Conclusions",
@@ -1763,6 +1791,7 @@ conclusion_slide_generators = _register(
                 hints=_conclusions(3),
             ),
         ),
+        _last_lesson(cg.odd_picture_generator, "Last Lesson"),
     ],
 )
 
@@ -1795,7 +1824,7 @@ conclusion_slide_generators_copyright_free = _register(
                 cg.copyright_free_related_generator,
                 cg.weird_copyright_free_generator,
             ),
-            weight_function=PeakedWeight((-1,), 8000, 0),
+            weight_function=PeakedWeight((-1,), THREE_CONCLUSIONS_WEIGHT, 0),
             allowed_repeated_elements=10,
             tags=["conclusion"],
             name="3 Conclusions (CRF)",
@@ -1806,6 +1835,7 @@ conclusion_slide_generators_copyright_free = _register(
                 hints=_conclusions(3),
             ),
         ),
+        _last_lesson(cg.odd_picture_copyright_free_generator, "Last Lesson (CRF)"),
     ],
 )
 

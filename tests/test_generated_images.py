@@ -898,3 +898,18 @@ def test_an_odd_picture_fills_a_slide_in_every_ted_like_talk_once_at_most():
         assert source.generate and source.generate_first and source.prompt_hint == generation.ODD
         assert "odd_picture" in odd.get_tags() and odd.get_weight_for(1, 10) == 0 < odd.get_weight_for(4, 10)
     assert default_max_allowed_tags["odd_picture"] == 1
+
+
+def test_a_talk_may_end_on_one_last_lesson_over_an_odd_picture():
+    from talkgenerator.schema.presentation_schema_types import schemas
+
+    # (D99: one life lesson that links back to the talk's title, over an odd picture filling the slide)
+    for schema_name, suffix, look in (("default", "", "weird"), ("ted", " (CRF)", "weird-stock")):
+        named = {generator.name: generator for generator in schemas.get(schema_name)._slide_generators}
+        lesson = named[f"Last Lesson{suffix}"]
+        (slot, source), *others = lesson.llm.slots()
+        assert not others and lesson.llm.kind == "full_image" and source.aesthetic == look
+        assert source.generate_first and "title" in lesson.llm.hints and "conclusion" in lesson.get_tags()
+        last = {name: named[f"{name}{suffix}"].get_weight_for(9, 10) for name in ("2 Conclusions", "3 Conclusions")}
+        assert last["2 Conclusions"] > lesson.get_weight_for(9, 10) > last["3 Conclusions"] > 0
+        assert lesson.get_weight_for(5, 10) == 0  # (the last slide's only)
