@@ -7,7 +7,9 @@ outline, in capitals, over anything) or "plain" (black text on the template's ow
 Gru's boards), whose colour the box keeps (`fill`), so a layout can put it under the text where the picture has it.
 A box may repeat another's caption (`same_as`): Gru's fourth board is his third, read again. A template whose picture
 already shows how it ends (`at_once`: This Is Fine's dog, saying it) has its captions on it from the start, all at
-once, where the others' come a click each, the punchline last: one by one, they'd come after the punchline.
+once, where the others' come a click each, the punchline last: one by one, they'd come after the punchline. A template
+whose last caption is its punchline (`open`: what Batman says as he slaps Robin) can go without it, for the presenter
+to fill in live (D88): a meme whose captions are all written tells its own joke, and leaves the presenter to read it.
 
 A meme slide is the template's picture with its captions as texts on it (talkgenerator.design.engine lays them out):
 deck elements every renderer draws already. The language model writes the captions, for a template the talk's dice
@@ -62,6 +64,8 @@ class MemeTemplate:
     classic: tuple[tuple[str, ...], ...]
     # Whether its captions are all on it from the start (its picture already shows how it ends), not a click each
     at_once: bool = False
+    # Whether its last caption is its punchline, which a talk can leave out for the presenter to fill in (D88)
+    open: bool = False
 
     @property
     def captions(self) -> int:
@@ -72,12 +76,15 @@ class MemeTemplate:
         """The boxes whose captions are written, in order (those that don't repeat another)."""
         return [box for box in self.boxes if box.same_as is None]
 
-    def texts(self, captions: Sequence[str | None]) -> list[str | None]:
+    def texts(self, captions: Sequence[str | None], open_end: bool = False) -> list[str | None]:
         """The text of every box, from the template's captions in order: a box that repeats another gets its caption.
-        A ValueError when a caption it needs is missing."""
-        written = list(captions[: self.captions])
-        if len(written) < self.captions or not all(caption and caption.strip() for caption in written):
-            raise ValueError(f"the {self.name} meme needs {self.captions} captions")
+        With open_end, an open template's last caption may be missing (None for its box, and for a box that repeats
+        it). A ValueError when a caption it needs is missing."""
+        written: list[str | None] = [*captions[: self.captions], *[None] * (self.captions - len(captions))]
+        needed = self.captions - 1 if open_end and self.open and self.captions > 1 else self.captions
+        if not all(caption and caption.strip() for caption in written[:needed]):
+            raise ValueError(f"the {self.name} meme needs {needed} captions")
+        written = [caption if caption and caption.strip() else None for caption in written]
         shown: list[str | None] = []
         index = 0
         for box in self.boxes:
@@ -136,6 +143,7 @@ def templates() -> dict[str, MemeTemplate]:
             boxes=tuple(_box(box) for box in entry["boxes"]),
             classic=_classic(str(entry["name"])),
             at_once=bool(entry.get("at_once")),
+            open=bool(entry.get("open")),
         )
         found[template.id] = template
     return found

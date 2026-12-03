@@ -875,7 +875,7 @@ def _meme(texts: Mapping[str, str | None], images: Mapping[str, Any], language: 
         if not shown:
             raise ValueError("the meme has no captions")
         return slides.MemeSlide(picture, *shown)
-    return slides.MemeSlide(picture, *template.texts(captions))
+    return slides.MemeSlide(picture, *template.texts(captions, open_end=True))  # (an open one's punchline, D88)
 
 
 def _fun_fact(texts: Mapping[str, str | None], images: Mapping[str, Any], language: Language) -> slides.Slide:

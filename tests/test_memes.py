@@ -103,6 +103,29 @@ def test_every_template_is_sound():
         assert template.classic and all(len(captions) == template.captions for captions in template.classic)
 
 
+def test_an_open_template_can_leave_its_punchline_to_the_presenter():
+    # (a meme whose captions are all written tells its own joke: an open one's last caption, its punchline, can be left
+    # for the presenter to fill in live, D88)
+    assert DRAKE.open and GRU.open and not THIS_IS_FINE.open
+    assert not memes.template("Two Buttons").open  # (its last caption is who sweats over the choice)
+    assert DRAKE.texts(["Paying taxes", None], open_end=True) == ["Paying taxes", None]
+    assert GRU.texts(["Learn", "Teach", ""], open_end=True) == ["Learn", "Teach", None, None]  # (and the board after)
+    assert DRAKE.texts(["Paying taxes", "Pigeons"], open_end=True) == ["Paying taxes", "Pigeons"]
+    with pytest.raises(ValueError):
+        DRAKE.texts(["Paying taxes", None])
+    with pytest.raises(ValueError):
+        GRU.texts(["Learn", None, None], open_end=True)  # (only its last)
+    with pytest.raises(ValueError):
+        memes.template("Two Buttons").texts(["One", "Other", None], open_end=True)
+    # Half of an open template's weight goes to its meme without a punchline, whose captions set it up
+    drake = [variant for variant in RECIPE.variants if variant.queries["template"] == DRAKE.id]
+    assert sorted(variant.weight for variant in drake) == [0.5, 0.5]
+    opened = next(variant for variant in drake if "text_2" in variant.omit)
+    assert "left empty" in opened.note and list(opened.hints) == ["text_1"]
+    slide = slides.MemeSlide(imgflip.image(DRAKE.imgflip()), *DRAKE.texts(["Paying taxes", None], open_end=True))
+    assert slide.to_deck_slide().element("text_2") is None
+
+
 def test_gru_s_fourth_board_repeats_the_third():
     assert GRU.captions == 3 and len(GRU.boxes) == 4
     assert GRU.texts(["Learn", "Teach", "Oops"]) == ["Learn", "Teach", "Oops", "Oops"]
@@ -229,7 +252,8 @@ def test_a_picture_whose_boxes_arent_known_gets_captions_at_its_top_and_bottom(p
 
 
 def test_the_dice_pick_a_template_and_the_model_writes_its_captions():
-    assert len(RECIPE.variants) == len(TEMPLATES)
+    opened = [template for template in TEMPLATES if template.open]
+    assert len(RECIPE.variants) == len(TEMPLATES) + len(opened)
     seen = set()
     for seed in range(60):
         varied = RECIPE.varied(random_util.Rng(seed))
@@ -237,9 +261,11 @@ def test_the_dice_pick_a_template_and_the_model_writes_its_captions():
         seen.add(template.id)
         assert varied.image_queries() == []  # (the template is the dice's pick, not the model's query)
         written = [text.name for text in varied.written_fields()]
-        assert written == [f"text_{n}" for n in range(1, template.captions + 1)]
+        # (an open template's punchline left for the presenter, now and then: D88)
+        captions = template.captions - 1 if "left empty" in varied.brief else template.captions
+        assert written == [f"text_{n}" for n in range(1, captions + 1)]
         assert template.name in varied.brief
-        for text, box in zip(varied.written_fields(), template.written(), strict=True):
+        for text, box in zip(varied.written_fields(), template.written()[:captions], strict=True):
             assert box.says in varied.hints[text.name] and text.max_length <= 70
     assert len(seen) >= len(TEMPLATES) * 0.6
     request = prompt.talk_request(
@@ -300,9 +326,13 @@ def test_a_planned_meme_searches_for_its_template(pictures):
 
 def test_a_planned_meme_needs_all_its_captions(pictures):
     problems = []
+    buttons = Recipe("meme", RECIPE.images, queries={"template": memes.template("Two Buttons").id})
+    assert _realized(buttons, {"text_1": "One", "text_2": "Other"}, problems=problems) is None
+    assert any("needs 3 captions" in problem for problem in problems)
+    # (but an open template's punchline is the presenter's to fill in, D88)
     drake = Recipe("meme", RECIPE.images, queries={"template": DRAKE.id})
-    assert _realized(drake, {"text_1": "Only one"}, problems=problems) is None
-    assert any("needs 2 captions" in problem for problem in problems)
+    made = _realized(drake, {"text_1": "Only one"})
+    assert made is not None and made[0].to_deck_slide().element("text_2") is None
 
 
 def test_an_agent_names_the_template_of_its_meme(pictures):

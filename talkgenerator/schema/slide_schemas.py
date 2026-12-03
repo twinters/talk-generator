@@ -922,28 +922,46 @@ MEME_ROOM_SIZE = 30  # (the font size, in canvas pixels, at which a box's room i
 _MEME_CAPTION = max(max(text.max_length, text.room) for text in KINDS["meme"].texts)  # (a caption's own room at most)
 
 
+# OPEN MEMES (D88): a meme whose captions are all written tells its own joke, and the presenter reads it out; so half
+# the time, a template whose last caption is its punchline (`open` in data/memes.json) leaves it out, and the captions
+# before it set it up for the presenter to finish live
+OPEN_MEME_ODDS = 0.5
+
+
 def _meme_variants() -> tuple[Variant, ...]:
-    """A variant per template: its boxes' captions, what each says and about how long it can be, and its picture."""
+    """A variant per template: its boxes' captions, what each says and about how long it can be, and its picture; and
+    for an open template, one without its punchline as well, which shares the template's weight (OPEN_MEME_ODDS)."""
     variants = []
     for template in memes.templates().values():
         written = template.written()
         fields = [f"text_{index}" for index in range(1, len(written) + 1)]
-        variants.append(
-            Variant(
-                1,
-                omit=frozenset(f"text_{index}" for index in range(len(written) + 1, memes.MOST_CAPTIONS + 1)),
-                note=f"as the '{template.name}' meme ({template.about})",
-                hints={field: f"{box.says}, in a few words" for field, box in zip(fields, written, strict=True)},
-                limits={field: max(12, template.room(box)) for field, box in zip(fields, written, strict=True)},
-                # (a caption that's longer is kept whole as far as its box holds it at a smaller size: a meme's
-                # captions shrink to 28 pixels, and a caption cut off mid-sentence spoils the joke, D80)
-                rooms={
-                    field: min(_MEME_CAPTION, max(12, template.room(box, MEME_ROOM_SIZE)))
-                    for field, box in zip(fields, written, strict=True)
-                },
-                queries={"template": template.id},
+        unused = frozenset(f"text_{index}" for index in range(len(written) + 1, memes.MOST_CAPTIONS + 1))
+        hints = {field: f"{box.says}, in a few words" for field, box in zip(fields, written, strict=True)}
+        limits = {field: max(12, template.room(box)) for field, box in zip(fields, written, strict=True)}
+        # (a caption that's longer is kept whole as far as its box holds it at a smaller size: a meme's captions
+        # shrink to 28 pixels, and a caption cut off mid-sentence spoils the joke, D80)
+        rooms = {
+            field: min(_MEME_CAPTION, max(12, template.room(box, MEME_ROOM_SIZE)))
+            for field, box in zip(fields, written, strict=True)
+        }
+        opened = template.open and len(written) > 1
+        whole = 1 - OPEN_MEME_ODDS if opened else 1
+        about = f"as the '{template.name}' meme ({template.about})"
+        variants.append(Variant(whole, unused, about, hints, limits, rooms=rooms, queries={"template": template.id}))
+        if opened:
+            last = fields[-1]
+            variants.append(
+                Variant(
+                    OPEN_MEME_ODDS,
+                    unused | {last},
+                    f"{about}, with its last box ({written[-1].says}) left empty for the presenter to fill in live: "
+                    "the captions before it set up a punchline without giving it away",
+                    {field: hint for field, hint in hints.items() if field != last},
+                    {field: limit for field, limit in limits.items() if field != last},
+                    rooms={field: room for field, room in rooms.items() if field != last},
+                    queries={"template": template.id},
+                )
             )
-        )
     return tuple(variants)
 
 

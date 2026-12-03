@@ -483,8 +483,10 @@ picture. `talkgenerator/data/memes.json` measures every caption's box on 46 fami
 (white Impact with a black outline, or black text on a pale area) and what it says; a box can repeat another's
 (`same_as`). The dice pick the template as one of the recipe's variants, which tells the model what each caption is for
 and how long it may be, and fixes the slot's query (`Recipe.queries`); a classic talk takes the TED pack's sentences
-for it. The `v5/meme` layout leaves the picture untreated and grows a box that its caption doesn't fit. Memes need fair
-use, so `ted` has none. A plan written elsewhere names its template in `template_query`, and
+for it. The `v5/meme` layout leaves the picture untreated and grows a box that its caption doesn't fit. A template
+whose last caption is its punchline (`open`) leaves it out half the time (`OPEN_MEME_ODDS`, D88): the captions before
+it set it up, and the presenter fills it in live, where a meme whose captions are all written tells its own joke and
+leaves the presenter to read it out. Memes need fair use, so `ted` has none. A plan written elsewhere names its template in `template_query`, and
 `talkgenerator formats --memes` lists them.
 
 **Karaoke slides** (D49, D57) come from what real karaoke and battle decks have: a fun fact ("Did you know?", with a
@@ -1012,6 +1014,7 @@ The code refers to these decisions by number; numbers that no longer apply are l
 | D85 | The prompt and the Skill ask for ten words a slide or fewer, so the pictures carry it, and for no tags tacked on to make a line funny; in English talks, a tag a model adds anyway goes (`realize.untagged`). A quiz's options, a tier list's tiers, flags, an alignment chart's cells and reviews are all pictures about half the time (`kinds.PicturedItems`; a quiz of pictures in `v5/quiz-pictures`); the kinds that are mostly words count for half their weight (`kinds.wordiness`); charts and diagrams try a picture first three times in four; captions, lessons, posts and a big number's label and source are asked for in fewer words, and real quotes are 100 characters; no hint has a gap to copy; of a Reddit search's posts, the more upvoted ones' pictures are picked more often (`reddit.upvoted`). |
 | D86 | One chart in five tries a real chart from the internet first (`kinds.CHART_PICTURE_ODDS`), where three in four diagrams still try a weird picture, and a real chart of its own weighs 1 instead of 4: real charts were too dense to read at a glance, under a title that covered them, and decks lacked a chart of their own with odd words on its axes. |
 | D87 | Two captioned pictures can fill the slide's halves, cropped, with their captions on bands at their foot (`v5/columns-2-halves`, which comes up more often than the other two-picture layouts), in place of the zig-zag of rows, whose pictures filled a tenth of the slide each. |
+| D88 | Of the meme templates whose last caption is their punchline (`open` in `data/memes.json`, 29 of 46), half the memes leave it out for the presenter to fill in live (`slide_schemas.OPEN_MEME_ODDS`), the captions before it setting it up: memes whose captions were all written told their own joke. |
 
 ## 18. Sources
 

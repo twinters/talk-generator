@@ -8,6 +8,7 @@
       "width": 1200,
       "height": 1200,
       "about": "Drake waves one thing away, then points at another with approval",
+      "open": true,
       "boxes": [
         {
           "x": 0.53,
@@ -164,6 +165,7 @@
       "width": 700,
       "height": 449,
       "about": "Gru presents a plan on four boards, and its third step backfires (the fourth board repeats it)",
+      "open": true,
       "boxes": [
         {
           "x": 0.29,
@@ -211,6 +213,7 @@
       "width": 900,
       "height": 645,
       "about": "two arms meet in an epic handshake: two very different sides agree on something",
+      "open": true,
       "boxes": [
         {
           "x": 0.01,
@@ -297,6 +300,7 @@
       "width": 680,
       "height": 438,
       "about": "a woman yells at a cat at a dinner table, and the cat looks unimpressed",
+      "open": true,
       "boxes": [
         {
           "x": 0.02,
@@ -344,6 +348,7 @@
       "width": 400,
       "height": 387,
       "about": "Batman slaps Robin mid-sentence",
+      "open": true,
       "boxes": [
         {
           "x": 0.07,
@@ -372,6 +377,7 @@
       "width": 1587,
       "height": 1425,
       "about": "a man mistakes a butterfly for a pigeon",
+      "open": true,
       "boxes": [
         {
           "x": 0.04,
@@ -406,6 +412,7 @@
       "width": 568,
       "height": 335,
       "about": "Boromir explains that one does not simply do something",
+      "open": true,
       "boxes": [
         {
           "x": 0.03,
@@ -432,6 +439,7 @@
       "width": 500,
       "height": 437,
       "about": "the Ancient Aliens guy, who blames everything on one thing",
+      "open": true,
       "boxes": [
         {
           "x": 0.03,
@@ -458,6 +466,7 @@
       "width": 857,
       "height": 1202,
       "about": "a brain that grows more enlightened at every step, the last the most absurd",
+      "open": true,
       "boxes": [
         {
           "x": 0.03,
@@ -531,6 +540,7 @@
       "width": 552,
       "height": 414,
       "about": "Fry squints, not sure which of two things it is",
+      "open": true,
       "boxes": [
         {
           "x": 0.03,
@@ -557,6 +567,7 @@
       "width": 640,
       "height": 881,
       "about": "a man panics, calms down, then panics again",
+      "open": true,
       "boxes": [
         {
           "x": 0.03,
@@ -697,6 +708,7 @@
       "width": 607,
       "height": 794,
       "about": "a trade offer: what I receive, and what you receive",
+      "open": true,
       "boxes": [
         {
           "x": 0.04,
@@ -723,6 +735,7 @@
       "width": 500,
       "height": 375,
       "about": "a girl smiles in front of a house on fire",
+      "open": true,
       "boxes": [
         {
           "x": 0.03,
@@ -749,6 +762,7 @@
       "width": 702,
       "height": 395,
       "about": "a man taps his head: a clever but useless idea",
+      "open": true,
       "boxes": [
         {
           "x": 0.03,
@@ -810,6 +824,7 @@
       "width": 480,
       "height": 601,
       "about": "an older man smiles at his laptop, with a pain in his eyes he tries to hide",
+      "open": true,
       "boxes": [
         {
           "x": 0.03,
@@ -836,6 +851,7 @@
       "width": 800,
       "height": 582,
       "about": "Winnie the Pooh in his plain red shirt by one thing, then in a tuxedo, refined, by the fancy name for it",
+      "open": true,
       "boxes": [
         {
           "x": 0.45,
@@ -893,6 +909,7 @@
       "width": 720,
       "height": 709,
       "about": "a man waits, alone and sad, in three scenes: on a swing, at a table, by an empty pool",
+      "open": true,
       "boxes": [
         {
           "x": 0.02,
@@ -953,6 +970,7 @@
       "width": 700,
       "height": 325,
       "about": "Kermit faces his evil twin in a dark hood, who whispers a bad idea to him",
+      "open": true,
       "boxes": [
         {
           "x": 0.01,
@@ -1017,6 +1035,7 @@
       "width": 800,
       "height": 450,
       "about": "two identical Spider-Men point at each other, each accusing the other of being the copy",
+      "open": true,
       "boxes": [
         {
           "x": 0.03,
@@ -1043,6 +1062,7 @@
       "width": 500,
       "height": 680,
       "about": "a cyclist puts a stick in his own front wheel, falls, and lies on the ground blaming something else",
+      "open": true,
       "boxes": [
         {
           "x": 0.04,
@@ -1077,6 +1097,7 @@
       "width": 750,
       "height": 798,
       "about": "a man puts on clown makeup in four steps, each a sillier step of the same bad idea",
+      "open": true,
       "boxes": [
         {
           "x": 0.02,
@@ -1123,6 +1144,7 @@
       "width": 624,
       "height": 352,
       "about": "a pawn shop owner hears a seller's high asking price and offers far less: best I can do is...",
+      "open": true,
       "boxes": [
         {
           "x": 0.02,
@@ -1175,6 +1197,7 @@
       "width": 680,
       "height": 544,
       "about": "a three-headed dragon: two heads fierce and serious, the third goofy, its tongue out",
+      "open": true,
       "boxes": [
         {
           "x": 0.01,
@@ -1209,6 +1232,7 @@
       "width": 720,
       "height": 960,
       "about": "Fred pulls the mask off a captured villain: who it seemed to be, and who it was all along",
+      "open": true,
       "boxes": [
         {
           "x": 0.01,
@@ -1243,6 +1267,7 @@
       "width": 820,
       "height": 565,
       "about": "a man tips over the smallest domino of a row that ends in a giant one: a tiny cause, a huge effect",
+      "open": true,
       "boxes": [
         {
           "x": 0.33,
@@ -1270,6 +1295,7 @@
       "width": 1200,
       "height": 600,
       "about": "a smug man after doing something small: 'You know, I'm something of a scientist myself'",
+      "open": true,
       "boxes": [
         {
           "x": 0.02,
@@ -1296,6 +1322,7 @@
       "width": 600,
       "height": 400,
       "about": "Leonardo DiCaprio in a tuxedo raises his glass in a toast, with a knowing smile",
+      "open": true,
       "boxes": [
         {
           "x": 0.02,
@@ -1322,6 +1349,7 @@
       "width": 500,
       "height": 312,
       "about": "the Grim Reaper has been through two doors, with blood beneath them, and now knocks on a third",
+      "open": true,
       "boxes": [
         {
           "x": 0.06,
@@ -1383,6 +1411,7 @@
       "width": 620,
       "height": 714,
       "about": "Yoda shares a wise lesson, in his odd word order",
+      "open": true,
       "boxes": [
         {
           "x": 0.02,
