@@ -39,11 +39,11 @@
       "images": {"image_1": "artisan bread loaf", "image_2": "burnt bread"}
     },
     {
-      "kind": "statement",
+      "kind": "full_image",
       "recipe": "anecdote",
       "concept": "sourdough starter",
-      "texts": {"text": "The time my starter escaped the jar"},
-      "images": {"background": "overflowing dough"}
+      "texts": {"title": "The great jar incident"},
+      "images": {"image": "dough bursting out of a jar"}
     },
     {
       "kind": "chart_yes_no",

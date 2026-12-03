@@ -20,6 +20,22 @@ Images: `image`
 | --- | --- | --- |
 | `single-image-copyright-free` | A photo with a title | the default; images: `image` photo; tags: single_image |
 
+## `full_image`
+
+An image filling the slide, with an optional title.
+
+| Text | At most | What to write |
+| --- | --- | --- |
+| `title` | 45 | the slide's title (or empty, for none) |
+
+Images: `image`
+
+| Recipe | What it's for | Notes |
+| --- | --- | --- |
+| `full-screen-odd-picture-crf` | An odd picture filling the slide, for the presenter to explain | the default; `title`: two to four words of your own that set the picture up without saying what it shows, or empty for none; `image_query`: an image search query for an odd, surprising picture to do with the concept, which the presenter has to explain: something concrete and strange, in two to six plain English words; images: `image` weird-stock (or generated, from its prompt, with an image generator set up); tags: full_image, odd_picture |
+| `anecdote-crf` | A personal anecdote the presenter now has to tell: a teaser over an odd picture of its key moment, filling the slide | `title`: the anecdote's title, as a teaser in two to five words of your own: it names the story (an incident, a day, a mistake) without telling what happened; `image_query`: an image search query for an odd picture of the story's key moment, which the presenter explains while telling it: something concrete and strange, in two to six plain English words; images: `image` weird-stock (or generated, from its prompt, with an image generator set up); tags: anecdote |
+| `last-lesson-crf` | The talk's one last life lesson, over an odd picture filling the slide, for the presenter to explain how the picture proves it | `title`: the talk's one last life lesson, as advice to the audience in three to six words of your own, that links back to the talk's title: a new twist on it, never a recap; `image_query`: an image search query for an odd picture that the presenter can explain as the lesson's proof: something concrete and strange to do with the concept, in two to six plain English words; images: `image` weird-stock (or generated, from its prompt, with an image generator set up); tags: conclusion, full_image |
+
 ## `statement`
 
 A big text over a photo.
@@ -36,7 +52,6 @@ Images: `background`
 | `full-screen-pixabay-quote` | A real quote over a photo (talkgenerator finds the quote, about the concept) | images: `background` calm-backdrop or backdrop; finds its `text` itself (don't write one); tags: full_image, quote |
 | `wikihow-bold-statement-crf` | A bold statement over a photo | the default; `text`: a bold claim about the concept, or a question that dares the audience to admit something about it, in a few words; images: `background` calm-backdrop or backdrop; tags: bold_statement, statement |
 | `quote-crf` | A real quote over a photo (talkgenerator finds the quote, about the concept) | images: `background` calm-backdrop or backdrop; finds its `text` itself (don't write one); tags: quote, statement |
-| `anecdote-crf` | A personal anecdote the presenter now has to tell | `text`: the title of the anecdote: a few words that start with 'The time I' and say what happened; images: `background` calm-backdrop or backdrop; tags: anecdote |
 
 ## `two_columns`
 
@@ -740,7 +755,7 @@ Images: `term_1_picture`, `term_2_picture`, `result_picture`
 
 | Recipe | What it's for | Notes |
 | --- | --- | --- |
-| `picture-equation-crf` | A picture equation about the concept, as story cubes tell a story: something to do with it plus something else equals a surprise, for the presenter to explain how it adds up | the default; `term_1_picture_query`: an image search query for a photo of the first thing, in one to four plain English words; `term_2_picture_query`: an image search query for a photo of the second thing, in one to four plain English words; `result_picture_query`: an image search query for a picture of what the two make together, the surprise, in two to six plain English words; images: `term_1_picture` photo, `term_2_picture` photo, `result_picture` weird-stock; tags: equation |
+| `picture-equation-crf` | A picture equation about the concept, as story cubes tell a story: something to do with it plus something else equals a surprise, for the presenter to explain how it adds up | the default; `term_1_picture_query`: an image search query for a photo of the first thing, in one to four plain English words; `term_2_picture_query`: an image search query for a photo of the second thing, in one to four plain English words; `result_picture_query`: an image search query for a picture of what the two make together, the surprise, in two to six plain English words; images: `term_1_picture` photo, `term_2_picture` photo, `result_picture` weird-stock (or generated, from its prompt, with an image generator set up); tags: equation |
 
 ## `what_do_you_see`
 
@@ -768,4 +783,4 @@ Images: `before_picture`, `after_picture`
 
 | Recipe | What it's for | Notes |
 | --- | --- | --- |
-| `before-and-after-crf` | A before and after about the concept: two pictures that have nothing to do with each other, as a transformation, for the presenter to explain how the one became the other | the default; `before_picture_query`: an image search query for the 'before' picture, of something to do with the concept, in two to six plain English words; `after_picture_query`: an image search query for the 'after' picture: something that has nothing to do with the first, as if the first became it, in two to six plain English words; images: `before_picture` photo, `after_picture` weird-stock; tags: before_after |
+| `before-and-after-crf` | A before and after about the concept: two pictures that have nothing to do with each other, as a transformation, for the presenter to explain how the one became the other | the default; `before_picture_query`: an image search query for the 'before' picture, of something to do with the concept, in two to six plain English words; `after_picture_query`: an image search query for the 'after' picture: something that has nothing to do with the first, as if the first became it, in two to six plain English words; images: `before_picture` photo, `after_picture` weird-stock (or generated, from its prompt, with an image generator set up); tags: before_after |

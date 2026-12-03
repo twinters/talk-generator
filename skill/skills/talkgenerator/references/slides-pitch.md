@@ -52,6 +52,7 @@ Images: `image`
 | Recipe | What it's for | Notes |
 | --- | --- | --- |
 | `full-screen-gif-pitch` | A gif, filling the slide | the default; `title`: two to four words of your own that build up to the gif, or empty for none; images: `image` gifs; tags: full_image, gif |
+| `anecdote-pitch` | A personal anecdote the presenter now has to tell: a teaser over an odd picture of its key moment, filling the slide | `title`: the anecdote's title, as a teaser in two to five words of your own: it names the story (an incident, a day, a mistake) without telling what happened; `image_query`: an image search query for an odd picture of the story's key moment, which the presenter explains while telling it: something concrete and strange, in two to six plain English words; images: `image` weird (or generated, from its prompt, with an image generator set up); tags: anecdote |
 | `full-screen-neutral-images-pitch` | A photo, filling the slide | images: `image` neutral; tags: full_image, neutral |
 | `provocation-pitch` | A dramatic pause between the talk's parts: a striking or weird picture of the concept, filling the slide, under a provocative word or two | `title`: one or two provocative words, as a startup founder says them on stage, ending in a full stop or a question mark; images: `image` backdrop; tags: full_image, provocation |
 
@@ -69,7 +70,6 @@ Images: `background`
 | --- | --- | --- |
 | `problem-statement-pitch` | The problem the startup solves, as a bold statement over a photo: a pain that everyone supposedly has with the concept | the default; `text`: the problem, stated as a crisis in a few words (eight at most): a bold claim or question; images: `background` calm-backdrop or backdrop; tags: problem, statement |
 | `wikihow-bold-statement-pitch` | A bold statement over a photo | `text`: a bold claim about the concept, or a question that dares the audience to admit something about it, in a few words; images: `background` calm-backdrop or backdrop; tags: bold_statement, statement |
-| `anecdote-pitch` | A personal anecdote the presenter now has to tell | `text`: the title of the anecdote: a few words that start with 'The time I' and say what happened; images: `background` calm-backdrop or backdrop; tags: anecdote |
 
 ## `two_columns`
 

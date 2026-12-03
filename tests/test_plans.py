@@ -306,7 +306,8 @@ def test_formats_lists_the_formats_and_their_slides(capsys):
 
 def test_copyright_free_formats_only_get_copyright_free_defaults():
     choices = external.recipes_of(get_schema("ted"))
-    assert external.default_recipe(choices, "full_image") is None  # ted has no full-screen slides
+    # (ted's one full-screen slide, D92's odd picture to explain, takes a copyright-free picture)
+    assert external.default_recipe(choices, "full_image").id == "full-screen-odd-picture-crf"
     assert external.default_recipe(choices, "statement").id == "wikihow-bold-statement-crf"
 
 
