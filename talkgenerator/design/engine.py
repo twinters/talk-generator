@@ -4531,11 +4531,12 @@ _LAYOUTS: Final[dict[str, tuple[_Layout, ...]]] = {
     "full_image": (
         _Layout("v5/full-image", _full_image),
         # (a title on a band across the picture's foot, or on a panel in its corner, covers the picture's subject
-        # more often than a band across its top: a judge looking at talks as an improviser would found the corner's
-        # panel awkward on 33 of 58 slides, so it's rare since D101, and the band across the foot on 30 of 72, so
-        # that's rare too since D106, against 11 of 72 for the band across the top)
-        _Layout("v5/full-image-low", _full_image_low, 0.2, _titled),
-        _Layout("v5/full-image-corner", _full_image_corner, 0.2, _titled),
+        # more often than a band across its top: a judge looking at talks as an improviser found the corner's panel
+        # awkward on 46 of 81 slides and the band across the foot on 37 of 92, against 13 of 124 for the band across
+        # the top, an upright picture's too; they're rare since D101 and D106, and rarer since D111, as a deck that
+        # has had the band across the top a few times halves its weight each time)
+        _Layout("v5/full-image-low", _full_image_low, 0.05, _titled),
+        _Layout("v5/full-image-corner", _full_image_corner, 0.05, _titled),
         _Layout("v5/full-image-framed", _full_image_framed, 0.8, _untitled),
     ),
     "two_column_image": (
