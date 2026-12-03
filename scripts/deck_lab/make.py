@@ -10,7 +10,9 @@ them ask for generated pictures with a generator that paints nothing (see shared
 
 --twin <tag> makes every talk a second time, into work/<tag>/, from the first one's recorded answers and with a vision
 pick (talkgenerator.images.vision) by the model --vision names (the talks' own by default): the twins differ only in
-the pictures the pick changed, for versus.py to judge the pick alone (see shared.make_twins).
+the pictures the pick changed, for versus.py to judge the pick alone (see shared.make_twins). Several tags, separated
+by commas, make a twin each, and --pick says what each one's pick asks for: the closest candidate, as talkgenerator
+asks (closest), or the one an improviser can do the most with (intrigue).
 """
 
 from __future__ import annotations
@@ -37,22 +39,27 @@ def main() -> int:
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--images", default="none")
     parser.add_argument("--slides", type=int, default=10)
-    parser.add_argument("--twin", default="", help="a tag for every talk's twin with a vision pick")
+    parser.add_argument("--twin", default="", help="tags for every talk's twins with a vision pick, comma-separated")
     parser.add_argument("--vision", default="", help="the twins' vision pick's model (the talks' own by default)")
+    parser.add_argument("--pick", default="closest", help="what each twin's pick asks for: closest or intrigue")
     parser.add_argument("--one", default="", help=argparse.SUPPRESS)  # (a child process: one setup)
     args = parser.parse_args()
     model = shared.MODELS.get(args.model, args.model)
     vision = shared.MODELS.get(args.vision, args.vision) or model
+    twin_tags = [tag for tag in args.twin.split(",") if tag]
+    picks = args.pick.split(",")
+    picks = picks * len(twin_tags) if len(picks) == 1 else picks
+    if len(picks) != len(twin_tags) and twin_tags:
+        parser.error("--pick takes one value, or one for each --twin tag")
     folder = shared.WORK / args.tag
     folder.mkdir(parents=True, exist_ok=True)
     if args.one:
-        if args.twin:
-            twin_folder = shared.WORK / args.twin
-            made = shared.make_twins(
-                shared.setup(args.one), model, args.level, folder, twin_folder, vision, args.images, args.slides
-            )
+        setup = shared.setup(args.one)
+        if twin_tags:
+            twins = [(shared.WORK / tag, pick) for tag, pick in zip(twin_tags, picks, strict=True)]
+            made = shared.make_twins(setup, model, args.level, folder, twins, vision, args.images, args.slides)
         else:
-            made = shared.make_talk(shared.setup(args.one), model, args.level, folder, args.images, args.slides)
+            made = shared.make_talk(setup, model, args.level, folder, args.images, args.slides)
         print("RESULT " + json.dumps(made))
         return 0
     wanted = [name for name in args.only.split(",") if name] or [
@@ -63,7 +70,7 @@ def main() -> int:
         started = time.monotonic()
         command = [sys.executable, *(["-P"] if sys.flags.safe_path else []), __file__, "--tag", args.tag]
         command += ["--model", model, "--level", args.level, "--images", args.images, "--slides", str(args.slides)]
-        command += ["--twin", args.twin, "--vision", vision] if args.twin else []
+        command += ["--twin", args.twin, "--vision", vision, "--pick", args.pick] if twin_tags else []
         command += ["--one", name]
         done = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
         (folder / f"{name}.log").write_text(done.stderr, encoding="utf-8")
@@ -75,8 +82,13 @@ def main() -> int:
 
     with ThreadPoolExecutor(args.jobs) as pool:
         results = list(pool.map(run, wanted))
-    twins = [{"id": result["id"], **result.pop("twin")} for result in results if "twin" in result]
-    for where, made in ((folder, results), (shared.WORK / args.twin, twins)):
+    outputs = [(folder, results)]
+    for index, tag in enumerate(twin_tags):
+        twins = [{"id": result["id"], **result["twins"][index]} for result in results if "twins" in result]
+        outputs.append((shared.WORK / tag, twins))
+    for result in results:
+        result.pop("twins", None)
+    for where, made in outputs:
         if not made:
             continue
         costs = where / "costs.json"

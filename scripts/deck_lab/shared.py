@@ -163,33 +163,68 @@ def make_talk(
     }
 
 
+# What a twin's vision pick asks for with `pick="intrigue"` (see make_twins): where talkgenerator.images.vision asks for
+# the candidate that comes closest to what a picture is to show, these ask for the one an improviser can do the most
+# with, next to what the slide says
+INTRIGUE_SYSTEM = (
+    "You pick pictures for the slides of a funny talk, which an improviser presents without having seen the slides "
+    "before, explaining each picture as if they had chosen it. You're shown a contact sheet of candidate pictures, one "
+    "row for each picture a slide needs, and you say which candidate of each row gives the presenter the most to work "
+    "with."
+)
+INTRIGUE_INSTRUCTIONS = (
+    "The contact sheet has one row for each picture below, one under another: on the left of each row, its number and "
+    'what it asks for, and then its candidates, each labelled with the row\'s number and a letter (such as "3B").\n\n'
+    "For each row, say in a few words what each of its candidates shows, and then pick the one the presenter can do "
+    "the most with, next to what the slide says: a picture that shows what the row asks for, or something the "
+    "presenter can tie to it in a sentence, and that is odd, surprising or funny to look at, rather than a bland "
+    "stock photo of the obvious. Between two that would do as well, pick the clearer picture, without large text, "
+    'watermarks or collages. Answer "none" for a row only when none of its candidates can be tied to what it asks '
+    "for.\n\nThe rows:\n"
+)
+
+
 def make_twins(
     setup: dict[str, Any],
     model: str,
     level: str,
     folder: Path,
-    twin_folder: Path,
+    twins: list[tuple[Path, str]],
     vision: str,
     images: str = "none",
     slides: int = 10,
 ) -> dict[str, Any]:
-    """Make the setup's talk twice in one process: as make_talk does, recording its model's answers on a cassette
-    (<id>.cassette.json), and then again into twin_folder from those answers, with a vision pick by the model `vision`
-    names. The searches get the same answers both times (http_util.same_answers), so the two decks differ only where
-    the pick took a runner-up: a judge comparing them judges the pick alone. Returns both talks' costs (the twin's
-    counts its replayed answers as recorded, so its vision request costs the difference)."""
+    """Make the setup's talk, and its twins, in one process: the talk as make_talk does, recording its model's answers
+    on a cassette (<id>.cassette.json), and then each twin into its own folder from those answers, with a vision pick
+    by the model `vision` names, asking for what the twin's pick says: "closest", the candidate closest to what the
+    picture is to show, as talkgenerator asks, or "intrigue" (INTRIGUE_INSTRUCTIONS). The searches get the same answers
+    every time (http_util.same_answers), so the decks differ only where a pick took a runner-up: a judge comparing two
+    of them judges the picks alone. Returns what each talk cost (a twin's counts its replayed answers as recorded, so
+    its vision request costs the difference), the twins' in "twins"."""
+    from talkgenerator.images import vision as vision_pick
     from talkgenerator.llm.providers import provider_from_spec
     from talkgenerator.llm.replay import ReplayProvider
     from talkgenerator.util import http_util
 
+    asks = {
+        "closest": (vision_pick.SYSTEM, vision_pick._INSTRUCTIONS),
+        "intrigue": (INTRIGUE_SYSTEM, INTRIGUE_INSTRUCTIONS),
+    }
+    for _, pick in twins:
+        if pick not in asks:
+            raise ValueError(f"A vision pick asks for the closest candidate or the most intriguing, not {pick!r}")
     cassette = folder / f"{setup['id']}.cassette.json"
     cassette.unlink(missing_ok=True)
-    twin_folder.mkdir(parents=True, exist_ok=True)
+    made = []
     with http_util.same_answers():
         recording = ReplayProvider(cassette, record=provider_from_spec(model))
         first = make_talk(setup, recording, level, folder, images, slides)
-        second = make_talk(setup, ReplayProvider(cassette), level, twin_folder, images, slides, vision=vision)
-    return {**first, "model": model, "twin": {**second, "model": model, "vision": vision}}
+        for twin_folder, pick in twins:
+            twin_folder.mkdir(parents=True, exist_ok=True)
+            vision_pick.SYSTEM, vision_pick._INSTRUCTIONS = asks[pick]  # type: ignore[misc]
+            twin = make_talk(setup, ReplayProvider(cassette), level, twin_folder, images, slides, vision=vision)
+            made.append({**twin, "model": model, "vision": vision, "pick": pick})
+    return {**first, "model": model, "twins": made}
 
 
 # A DRY RUN OF GENERATED PICTURES: a talk made with `--images dry` asks for generated pictures as a talk with an image
