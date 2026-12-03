@@ -574,6 +574,8 @@ _MONOCHROME_FILTERS = frozenset({"grayscale", "sepia", "black and white", "duoto
 
 def deck_metrics(deck: Deck) -> dict[str, Any]:
     """Numbers to follow from one milestone to the next, which aren't right or wrong on their own."""
+    from talkgenerator.design import engine  # (here: the engine's layouts check decks of their own)
+
     types = [slide.type for slide in deck.slides]
     return {
         "slides": deck.counted(),  # (as many as the talk asked for, if they all came: not its closer, D76)
@@ -589,8 +591,10 @@ def deck_metrics(deck: Deck) -> dict[str, Any]:
         "format": deck.schema_name,
         "same_type_in_a_row": sum(1 for before, after in itertools.pairwise(types) if before == after),
         "layouts": len({slide.layout for slide in deck.slides}),
-        "same_layout_in_a_row": sum(
-            1 for before, after in itertools.pairwise(deck.slides) if before.layout == after.layout
+        "same_layout_in_a_row": sum(  # (but for a layout that repeats: D113)
+            1
+            for before, after in itertools.pairwise(deck.slides)
+            if before.layout == after.layout and not engine.repeats(after.layout)
         ),
         "images": sum(1 for slide in deck.slides for element in slide.elements if isinstance(element, ImageElement)),
         **_image_matches(deck),

@@ -505,6 +505,27 @@ def test_every_layout_comes_up(images):
     assert set(engine.layout_names(_theme())) - {"v5/title", "v5/diagram"} <= seen
 
 
+def test_a_full_pictures_title_goes_across_its_top_after_another_ones_too(images):
+    # (the deck's variety rule gave a second full picture in a row the band across its foot or the corner's panel,
+    # which cover its subject more often, whatever their weights: D113)
+    slide = slides.FullImageSlide("Look at this", _image("wide")).to_deck_slide()
+    picked = [
+        engine.lay_out_slide(
+            slide, _theme(), random_util.Rng(seed), previous="v5/full-image", used={"v5/full-image": 4}
+        )
+        for seed in range(40)
+    ]
+    across = sum(placed.layout == "v5/full-image" for placed in picked)
+    assert across >= 32, across  # (nine in ten, about: 0.05 each for the band across the foot and the corner's panel)
+    assert engine.repeats("v5/full-image") and not engine.repeats("v5/full-image-low")
+    deck = SlideDeck(1, title="Cats", seed=1)
+    deck.add_slide(0, slides.FullImageSlide("Look at this", _image("wide")))
+    deck.theme = _theme()
+    top = next(placed for placed in picked if placed.layout == "v5/full-image")
+    twice = deck.to_deck().model_copy(update={"slides": (top, top)})
+    assert check_variety(twice) == []  # (nor does the variety check hold for it)
+
+
 def test_a_mosaics_pictures_end_above_the_credit_line(images, monkeypatch):
     # (under the second picture's caption, a strip of it read as a fourth picture without a caption: D107)
     three = slides.ThreeColumnImageSlide("Cats", "One", _image("wide"), "Two", _image("wide"), "Three", _image("wide"))

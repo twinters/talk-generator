@@ -411,6 +411,12 @@ def layouts_for(slide: DeckSlide, theme: Theme | None = None) -> list[str]:
     return [layout.name for layout in _LAYOUTS.get(slide.type, ()) if layout.fits(roles) and layout.for_family(family)]
 
 
+def repeats(name: str) -> bool:
+    """Whether a slide may have the layout right after a slide that had it, as two full pictures in a row may both
+    have their title across their top (D113)."""
+    return any(layout.repeats for layouts in _LAYOUTS.values() for layout in layouts if layout.name == name)
+
+
 def layout_names(theme: Theme | None = None) -> list[str]:
     """Every layout's name, slide type by slide type (a title slide's is named for its theme's alignment, as
     v5/title-left or v5/title-center): those a theme's slides can have, or (with no theme) every one there is, the
@@ -434,7 +440,7 @@ def lay_out_slide(
 ) -> DeckSlide:
     """The slide (the number-th of its deck, from 0, of total slides, if that's known) in one of the layouts that fit
     it and its theme, picked with its random generator: not the previous slide's layout if another one fits, and less
-    likely the more often the deck has had it already (used); with its theme's own decoration (see
+    likely the more often the deck has had it already (used), but for a layout that repeats (D113); with its theme's own decoration (see
     talkgenerator.design.motifs), which numbers it ("7/12"), unless it's not to be numbered (a spare slide, which is
     none of the deck's)."""
     from talkgenerator.design import motifs  # (here: motifs draw with this module's layouts and specs)
@@ -444,11 +450,11 @@ def lay_out_slide(
         raise ValueError(f"There's no layout for {slide.type!r} slides")
     roles = {element.role: element for element in slide.elements}
     fitting = [layout for layout in layouts if layout.fits(roles)] or [layouts[0]]
-    fresh = [layout for layout in fitting if layout.name != previous] or fitting
+    fresh = [layout for layout in fitting if layout.repeats or layout.name != previous] or fitting
     counts = used or {}
     with random_util.use(rng.child("variant")):
         chosen = random_util.weighted_random(
-            [(layout.weight * 0.5 ** counts.get(layout.name, 0), layout) for layout in fresh]
+            [(layout.weight * (1 if layout.repeats else 0.5 ** counts.get(layout.name, 0)), layout) for layout in fresh]
         )
     with random_util.use(rng):
         placement = (chosen or fresh[0]).build(roles, theme)
@@ -4500,6 +4506,9 @@ class _Layout:
     weight: float = 1.0
     fits: Callable[[dict[str, Content]], bool] = _always
     families: frozenset[str] = frozenset()
+    # (a layout a slide may have right after a slide that had it, and however often its deck has had it: the deck's
+    # variety rule doesn't hold for it, D113)
+    repeats: bool = False
 
     def for_family(self, family: str | None) -> bool:
         """Whether a theme of the family has the layout (when the family isn't known: whether every theme has it)."""
@@ -4529,7 +4538,9 @@ _LAYOUTS: Final[dict[str, tuple[_Layout, ...]]] = {
         _Layout("v5/image-side-right", _image_beside(right=True), 0.5, _beside_title),
     ),
     "full_image": (
-        _Layout("v5/full-image", _full_image),
+        # (the band across the top, even right after another full picture had it, and however often the deck has:
+        # else a second full picture in a row had only the band across the foot or the corner's panel, D113)
+        _Layout("v5/full-image", _full_image, repeats=True),
         # (a title on a band across the picture's foot, or on a panel in its corner, covers the picture's subject
         # more often than a band across its top: a judge looking at talks as an improviser found the corner's panel
         # awkward on 46 of 81 slides and the band across the foot on 37 of 92, against 13 of 124 for the band across

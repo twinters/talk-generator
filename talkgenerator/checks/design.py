@@ -75,13 +75,16 @@ def _credits_findings(slide: DeckSlide, box: Box, style: TextStyle, number: int)
 
 
 def check_variety(deck: Deck) -> list[Finding]:
-    """A themed deck's slides don't have the layout of the slide before them, where another layout fits them."""
+    """A themed deck's slides don't have the layout of the slide before them, where another layout fits them, but for
+    a layout that repeats (a full picture's title across its top: D113)."""
     if deck.style is None:
         return []
     return [
         Finding("variety", "warning", f"the same layout as the slide before ({slide.layout})", number)
         for number, (before, slide) in enumerate(itertools.pairwise(deck.slides), 2)
-        if slide.layout == before.layout and len(engine.layouts_for(slide, slide.style or deck.style)) > 1
+        if slide.layout == before.layout
+        and not engine.repeats(slide.layout)
+        and len(engine.layouts_for(slide, slide.style or deck.style)) > 1
     ]
 
 
