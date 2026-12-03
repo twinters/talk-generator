@@ -107,6 +107,8 @@ def make_talk(
     from talkgenerator import generator
     from talkgenerator.render import preview
 
+    if images == DRY:
+        _dry_run(folder / f"{setup['id']}.prompts.jsonl")
     out = folder / "_out" / setup["id"]
     _, slide_deck, saved = generator._generate_presentation(
         schema=setup.get("schema", "default"),
@@ -150,6 +152,89 @@ def make_talk(
         "theme": deck.theme,
         "title": deck.title,
     }
+
+
+# A DRY RUN OF GENERATED PICTURES: a talk made with `--images dry` asks for generated pictures as a talk with an image
+# generator does (its plan writes their prompts, its slots make their wishes, its budget grants some), but its
+# generator paints nothing (each picture "fails", so its stock photo stays): work/<tag>/<id>.prompts.jsonl keeps every
+# wish (slot, look, why, what it's of, its prompt) and every grant, for prompts.py to judge, for nothing
+
+DRY = "dry"
+
+
+def _dry_run(record: Path) -> None:
+    import threading
+
+    from talkgenerator.images import generation
+    from talkgenerator.images.generators import providers
+    from talkgenerator.images.generators.base import GenerationError, GeneratorCapabilities, ImageGenerator
+
+    record.unlink(missing_ok=True)
+    lock = threading.Lock()
+
+    def keep(entry: dict[str, Any]) -> None:
+        with lock, record.open("a", encoding="utf-8") as out:
+            out.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+    class DryPainter(ImageGenerator):
+        capabilities = GeneratorCapabilities(seed=True, instructions=True)
+        terms = ("a lab's dry run", "")
+
+        def __init__(self) -> None:
+            self.id = "lab:dry"
+
+        def generate(self, request):  # type: ignore[no-untyped-def]
+            raise GenerationError("a dry run paints nothing")
+
+        def estimate_cost(self, request):  # type: ignore[no-untyped-def]
+            return 0.0
+
+    wish, grant = generation.ImageGeneration.wish, generation.ImageGeneration._grant
+
+    def wished(self, slot, name, reason, subject, rng, written=None, look=None):  # type: ignore[no-untyped-def]
+        made = wish(self, slot, name, reason, subject, rng, written, look)
+        # (the planned slide it's for: realize's, which asks for it)
+        plan = sys._getframe(1).f_locals.get("plan")
+        keep(
+            {
+                "event": "wish",
+                "slide": {
+                    "kind": getattr(plan, "kind", None),
+                    "recipe": getattr(plan, "recipe", None),
+                    "concept": getattr(plan, "concept", None),
+                    "texts": dict(getattr(plan, "texts", {}) or {}),
+                },
+                "slot": name,
+                "reason": reason,
+                "subject": subject,
+                "look": look or slot.aesthetic,
+                "intent": slot.intent,
+                "first": bool(getattr(slot, "generate_first", False)),
+                "written": written,
+                "prompt": made.request.prompt if made is not None else None,
+                "style": made.request.style if made is not None else None,
+            }
+        )
+        return made
+
+    def granted(self, *wishes):  # type: ignore[no-untyped-def]
+        allowed = grant(self, *wishes)
+        for one in wishes:
+            keep(
+                {
+                    "event": "grant",
+                    "slot": one.slot,
+                    "subject": one.subject,
+                    "granted": allowed,
+                    "prompt": one.request.prompt,
+                }
+            )
+        return allowed
+
+    generation.ImageGeneration.wish = wished  # type: ignore[method-assign]
+    generation.ImageGeneration._grant = granted  # type: ignore[method-assign]
+    if DRY not in providers.names():
+        providers.register(DRY, lambda model: DryPainter())
 
 
 # WHAT A SLIDE IS MADE OF

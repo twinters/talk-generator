@@ -38,6 +38,15 @@ python scripts/deck_lab/versus.py --a base --b charts
   has the score and every reason.
 - `relayout.py` lays a made slide out again in a layout of your choice, with its real pictures, to see a new layout
   before making talks with it.
+- `pictures.py` compares sets of subreddits on the queries a variant's talks searched odd pictures with: each set
+  searches every query as a flavour pack does, picks as talkgenerator picks (the upvoted ones more often), and a judge
+  scores the picks of a query side by side, blind, for intrigue and playability, and says which are unfit for a stage:
+  `work/pictures-<name>.md` has the scores per set and per subreddit.
+- `--images dry` makes talks that ask for generated pictures as a talk with an image generator does (the plan writes
+  their prompts, the budget grants some), with a generator that paints nothing, so the stock photos stay, for nothing:
+  `work/<tag>/<id>.prompts.jsonl` keeps every wish and grant. `prompts.py` has a judge read each talk's slides and the
+  pictures it would generate, and score each prompt's picture, drawn well, for fit, playability and intrigue, and
+  whether a found picture would do as well: `work/prompts-<tag>.md`.
 
 Outputs go to `scripts/deck_lab/work/`, which git ignores, with an HTTP cache of the lab's own. The keys come from the
 repository's `.env` (`ANTHROPIC_API_KEY`, and the picture sources' keys). An Opus talk takes about two minutes and

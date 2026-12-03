@@ -5,7 +5,8 @@
 Each talk runs in a process of its own (talkgenerator keeps state per talk) and leaves, in work/<tag>/: its deck
 (<id>.deck.json and <id>.pptx), a picture of every slide (<id>/slide-01.png...), a contact sheet (<id>.sheet.png), what
 each slide is made of (<id>.slides.json), its log (<id>.log), and what the variant's talks cost (costs.json).
---images takes an image generator spec (such as openai), for talks that generate some of their pictures.
+--images takes an image generator spec (such as openai), for talks that generate some of their pictures; `dry` makes
+them ask for generated pictures with a generator that paints nothing (see shared.py), keeping what they asked for.
 """
 
 from __future__ import annotations
