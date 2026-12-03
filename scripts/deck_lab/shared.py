@@ -98,10 +98,18 @@ def setup(setup_id: str) -> dict[str, Any]:
 
 
 def make_talk(
-    setup: dict[str, Any], model: str, level: str, folder: Path, images: str = "none", slides: int = 10
+    setup: dict[str, Any],
+    model: Any,
+    level: str,
+    folder: Path,
+    images: str = "none",
+    slides: int = 10,
+    vision: str | None = None,
 ) -> dict[str, Any]:
     """Make the setup's talk as talkgenerator makes it, with real picture searches; save its deck (JSON and .pptx), a
-    picture of every slide, and what each slide is made of (see slide_facts); return what it cost."""
+    picture of every slide, and what each slide is made of (see slide_facts); return what it cost. model is a model's
+    spec or a provider (a cassette's, see make_twins); vision is a vision pick's model (see talkgenerator.images.vision),
+    or None for none."""
     os.environ.setdefault("TALKGENERATOR_CACHE_DIR", str(CACHE))
     os.environ.setdefault("DISABLE_FACTS", "1")  # (real facts change with the day: a lab compares variants)
     from talkgenerator import generator
@@ -124,6 +132,7 @@ def make_talk(
         open_ppt=False,
         parallel=4,
         image_generator=images,
+        vision_pick=vision,
     )
     deck = slide_deck.to_deck(schema_name=setup.get("schema", "default"))
     deck_json = deck.to_json()
@@ -152,6 +161,35 @@ def make_talk(
         "theme": deck.theme,
         "title": deck.title,
     }
+
+
+def make_twins(
+    setup: dict[str, Any],
+    model: str,
+    level: str,
+    folder: Path,
+    twin_folder: Path,
+    vision: str,
+    images: str = "none",
+    slides: int = 10,
+) -> dict[str, Any]:
+    """Make the setup's talk twice in one process: as make_talk does, recording its model's answers on a cassette
+    (<id>.cassette.json), and then again into twin_folder from those answers, with a vision pick by the model `vision`
+    names. The searches get the same answers both times (http_util.same_answers), so the two decks differ only where
+    the pick took a runner-up: a judge comparing them judges the pick alone. Returns both talks' costs (the twin's
+    counts its replayed answers as recorded, so its vision request costs the difference)."""
+    from talkgenerator.llm.providers import provider_from_spec
+    from talkgenerator.llm.replay import ReplayProvider
+    from talkgenerator.util import http_util
+
+    cassette = folder / f"{setup['id']}.cassette.json"
+    cassette.unlink(missing_ok=True)
+    twin_folder.mkdir(parents=True, exist_ok=True)
+    with http_util.same_answers():
+        recording = ReplayProvider(cassette, record=provider_from_spec(model))
+        first = make_talk(setup, recording, level, folder, images, slides)
+        second = make_talk(setup, ReplayProvider(cassette), level, twin_folder, images, slides, vision=vision)
+    return {**first, "model": model, "twin": {**second, "model": model, "vision": vision}}
 
 
 # A DRY RUN OF GENERATED PICTURES: a talk made with `--images dry` asks for generated pictures as a talk with an image

@@ -47,6 +47,10 @@ python scripts/deck_lab/versus.py --a base --b charts
   `work/<tag>/<id>.prompts.jsonl` keeps every wish and grant. `prompts.py` has a judge read each talk's slides and the
   pictures it would generate, and score each prompt's picture, drawn well, for fit, playability and intrigue, and
   whether a found picture would do as well: `work/prompts-<tag>.md`.
+- `--twin <tag>` makes every talk a second time, into `work/<tag>/`, from the first one's recorded answers (its
+  `<id>.cassette.json`) and the same search answers, with a vision pick (`talkgenerator.images.vision`) by the model
+  `--vision` names, the talks' own by default. The twins differ only in the pictures the pick changed, so
+  `versus.py --a <first> --b <twin>` judges the pick alone, where two variants' talks differ in every word.
 
 Outputs go to `scripts/deck_lab/work/`, which git ignores, with an HTTP cache of the lab's own. The keys come from the
 repository's `.env` (`ANTHROPIC_API_KEY`, and the picture sources' keys). An Opus talk takes about two minutes and
