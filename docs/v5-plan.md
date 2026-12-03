@@ -1033,6 +1033,7 @@ The code refers to these decisions by number; numbers that no longer apply are l
 | D95 | The weird flavour's subreddits: without r/WTF and r/Weird (a judge found nearly one of their picks in five unfit for a stage: gore, a fetish) and r/notinteresting (the least intriguing); with r/mildlyinteresting, r/whatisthisthing, r/WeWantPlates, r/AbsoluteUnits, r/CrappyDesign and r/ThriftStoreHauls. On 60 queries of odd pictures from 24 talks, the set with them picked more playable pictures (3.4 out of 5, where the old one's were 3.1) and the old one's five unfit pictures came from the three left out. |
 | D96 | Three captioned pictures (the conclusions, the weird captioned ones, an about-me) may be a mosaic (`v5/columns-3-mosaic`, weighing 1.5 among its layouts): the first two one above the other in the left third, the third, the punchline, filling the two thirds on the right, each caption on a band across its foot, as three pictures side by side filled a ninth of the slide each. |
 | D97 | Of the meme templates whose last caption is their punchline, four memes in five leave it out for the presenter (`slide_schemas.OPEN_MEME_ODDS`, a half since D88): a judge looking at 24 talks' slides as an improviser would found the open memes more playable than the written ones, 3.4 out of 5 to 2.75. |
+| D98 | A talk a language model plans never has two memes in a row (`presentation_schema.NOT_IN_A_ROW`): a judge looking at 24 talks as an improviser would found a meme right after a meme the most repetitive pair of slides. |
 
 ## 18. Sources
 

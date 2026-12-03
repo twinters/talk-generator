@@ -2005,8 +2005,8 @@ class PresentationSchema:
     ) -> list[SlideGeneratorData | None]:
         """Every slide's generator, before there's any content: by weight for the slide's position (as the persona
         weighs it), among the ones the tags of the slides before it still allow (as generating the slides one by one
-        picks them). A talk in another language than English gets none whose recipes find English texts (such as real
-        quotes)."""
+        picks them), and none of a kind that never comes twice in a row right after one (see NOT_IN_A_ROW). A talk in
+        another language than English gets none whose recipes find English texts (such as real quotes)."""
         english_only = {
             generator for generator in self._slide_generators if generator.llm is not None and generator.llm.texts_from
         }
@@ -2016,6 +2016,7 @@ class PresentationSchema:
             prohibited = set(self._calculate_prohibited_generators(used_tags, num_slides))
             if language != "en":
                 prohibited |= english_only
+            prohibited |= self._repeating(picks[-1] if picks else None)
             with random_util.use(rng.child("slide", slide_nr, "plan")):
                 try:
                     generator = self._select_generator(slide_nr, num_slides, prohibited, persona)
@@ -2964,6 +2965,14 @@ class PresentationSchema:
 
         return prohibited_generators
 
+    def _repeating(self, before: SlideGeneratorData | None) -> set[SlideGeneratorData]:
+        """The slide generators that can't come right after the slide before's (D98): those sharing a tag of
+        NOT_IN_A_ROW with it, as a meme after a meme."""
+        tags = NOT_IN_A_ROW.intersection(before.get_tags()) if before is not None else frozenset()
+        if not tags:
+            return set()
+        return {generator for generator in self._slide_generators if tags.intersection(generator.get_tags())}
+
     def unservable(self) -> frozenset[SlideGeneratorData]:
         """The slide generators whose images the talk's license policy allows no source for (a meme slide in a talk
         without fair use, say), by the image slots of their recipes, which their classic slides use too (but the slots
@@ -2994,6 +3003,11 @@ class PresentationSchema:
 # ImageSlot.generate_first), come this many times as often (D91):
 # so that its few generated pictures are its main pictures, more than its smaller ones
 GENERATED_FIRST_BOOST: Final = 2.0
+
+# The kinds of slides that never come twice in a row in a talk a language model plans (D98), by a tag of theirs: a
+# judge looking at talks as an improviser would found a meme right after a meme the most repetitive pair of slides, as
+# each tells a joke in its captions
+NOT_IN_A_ROW: Final = frozenset({"meme"})
 
 
 def _generates_first(generator: SlideGeneratorData) -> bool:

@@ -286,6 +286,16 @@ def test_the_dice_pick_a_template_and_the_model_writes_its_captions():
     assert "meme" in text and "template_query" not in text
 
 
+def test_a_planned_talk_never_has_two_memes_in_a_row():
+    # (a meme right after a meme was the most repetitive pair of slides: D98)
+    schema = get_schema("default")
+    for seed in range(200):
+        picks = schema._pick_generators(10, random_util.Rng(seed), "en", None)
+        memes_ = [pick is not None and "meme" in pick.get_tags() for pick in picks]
+        assert not any(first and second for first, second in zip(memes_, memes_[1:], strict=False)), seed
+        assert sum(memes_) <= 2, seed  # (and two in ten slides at most, as before)
+
+
 def test_the_dice_avoid_a_template_the_talk_has_already():
     others = frozenset(template.id for template in TEMPLATES if template is not DRAKE)
     for seed in range(20):
