@@ -110,11 +110,12 @@ class BoxPictures:
 
 @functools.cache
 def box_picture_slot() -> ImageSlot:
-    """What a diagram's box asks of its picture: a stock photo of something weird, or a generated picture in a talk
-    that generates them (its stock photo stands in until it's in)."""
+    """What a diagram's box asks of its picture: a stock photo of something weird (never a generated one: a box's
+    picture is small, and a list of them can't all be generated, where one generated among stock photos stands out,
+    D91)."""
     from talkgenerator.images.slots import ImageSlot  # (here, as at the top for type checking: its sources are many)
 
-    return ImageSlot("a weird but related picture in a diagram's box", aesthetic="weird-stock", generate=True)
+    return ImageSlot("a weird but related picture in a diagram's box", aesthetic="weird-stock")
 
 
 # PICTURES FIRST (docs/v5-plan.md, D73): a chart or a diagram, which shows a lot of text, is a picture in its place now
@@ -151,16 +152,22 @@ class PictureFirst:
     query: str
     title: str = "title"
     odds: float = PICTURE_FIRST_ODDS
+    # Whether it's generated, in a talk that generates pictures, first, as an odd scene that makes the slide's point
+    # (D91: a diagram's weird picture, which no search finds as well; not a real chart's)
+    generate: bool = False
 
     def slot(self) -> ImageSlot:
-        return _picture_slot(self.look, self.intent)
+        return _picture_slot(self.look, self.intent, self.generate)
 
 
 @functools.cache
-def _picture_slot(look: str, intent: str) -> ImageSlot:
+def _picture_slot(look: str, intent: str, generate: bool = False) -> ImageSlot:
+    from talkgenerator.images.generation import ODD
     from talkgenerator.images.slots import ImageSlot
 
-    return ImageSlot(intent, aesthetic=look)
+    if not generate:
+        return ImageSlot(intent, aesthetic=look)
+    return ImageSlot(intent, aesthetic=look, generate=True, generate_first=True, prompt_hint=ODD)
 
 
 # PATTERN BREAKS (docs/v5-plan.md, D73): a slide that lists things, or a diagram with a punchline, breaks its pattern
@@ -267,12 +274,14 @@ def picture_version(plan: SlidePlan, recipe: Recipe) -> tuple[SlidePlan, Recipe]
         return None
     query = str(plan.images.get(PICTURE) or "").strip() or plan.concept
     title = plan.texts.get(first.title)
+    prompt = plan.prompts.get(PICTURE)  # (its generated picture's, in a talk that generates them: D91)
     picture = SlidePlan(
         kind="full_image",
         recipe=plan.recipe,
         concept=plan.concept,
         texts={"title": title} if isinstance(title, str) else {},
         images={"image": query},
+        prompts={"image": prompt} if prompt else {},
     )
     return picture, Recipe("full_image", (first.slot(),), brief=f"{first.intent}, filling the slide")
 
@@ -283,6 +292,7 @@ _DIAGRAM_PICTURE: Final = PictureFirst(
     "an image search query for a weird, surprising picture that could take this diagram's place, under its title "
     "(which then has to work on its own), and make its point: something concrete and odd, in two to six plain English "
     "words",
+    generate=True,
 )
 
 

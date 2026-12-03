@@ -772,6 +772,12 @@ slides, whose texts say what a picture is to show:
 - Slots that stock photos can't show well prefer a generated picture (`ImageSlot.generate`), such as the presenter's
   weird hobby or a made-up history's old photos. The language model writes their prompts (`<image>_prompt`). The
   slide comes with a stock photo, which the generated picture replaces once it's in (`slide.updated`).
+- The pictures that are a slide's joke come first (`ImageSlot.generate_first`, D91): Exhibit A's, what a picture
+  equation adds up to, and a diagram's picture in its place. Their prompts ask for an odd scene that ties the slide to
+  something nobody expects, with a story in it and no words (`ImageSlot.prompt_hint`, `generation.ODD`), rather than
+  a plain picture of the slide's words. A talk that generates pictures has twice as many of the slides they're on
+  (`GENERATED_FIRST_BOOST`). A diagram box's picture is never generated: it's small, and one generated picture among a
+  list's stock photos stands out.
 - A planned slide whose images can't be found gets them generated on its last try.
 - `ImageBudget` caps a talk at 3 pictures by default (`--generated_images`), granted in the order of the slides, so
   the same seed generates for the same ones; `TALKGENERATOR_IMAGE_COST_LIMIT` adds a limit by list price.
@@ -1020,6 +1026,7 @@ The code refers to these decisions by number; numbers that no longer apply are l
 | D88 | Of the meme templates whose last caption is their punchline (`open` in `data/memes.json`, 29 of 46), half the memes leave it out for the presenter to fill in live (`slide_schemas.OPEN_MEME_ODDS`), the captions before it setting it up: memes whose captions were all written told their own joke. |
 | D89 | The memes flavour leaves out r/dankmemes and r/AdviceAnimals, whose memes were the least playable of any subreddit's, and hateful now and then. |
 | D90 | Fewer lines give a slide's joke away: a quiz has no explanation under its answer, a news headline no line under it two times in three, a problem no line under it half the time (`kinds.PROBLEM_DETAIL_ODDS`), and half of the made-up historical figures' quotes stop before their point, ending in '...', for the presenter to finish. |
+| D91 | A talk's generated pictures go to the pictures that are a slide's joke first: Exhibit A's, what a picture equation adds up to, a diagram's picture in its place (and an 'after' as the budget allows), prompted as an odd scene with a story in it that ties the slide to something nobody expects; slides with such pictures come twice as often in a talk that generates pictures; a diagram box's picture is never generated. |
 
 ## 18. Sources
 

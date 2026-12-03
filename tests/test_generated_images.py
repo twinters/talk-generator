@@ -790,3 +790,93 @@ def test_a_slot_whose_picture_comes_first_keeps_a_picture_of_the_budget():
     assert wish is not None and first is not None and first.first and not wish.first
     assert talk._grant(wish) and not talk._grant(wish)  # (the second would leave the cover none)
     assert talk._grant(first) and not talk._grant(wish)
+
+
+# THE PICTURES THAT ARE A SLIDE'S JOKE (D91)
+
+
+def _painting_talk():
+    return generation.ImageGeneration(FakePainter(), ImageBudget(3))
+
+
+def _recipe(name):
+    from talkgenerator.schema.slide_schemas import slide_generators
+
+    return slide_generators.get(name).llm
+
+
+def test_the_pictures_that_are_a_slides_joke_come_first_prompted_as_odd_scenes():
+    from talkgenerator.plan import prompt
+
+    talk = _painting_talk()
+    asked = {name: dict(prompt.generated(_recipe(name), talk)) for name in ("Exhibit A", "Picture Equation")}
+    assert set(asked["Exhibit A"]) == {"picture"} and set(asked["Picture Equation"]) == {"result_picture"}
+    for described in (asked["Exhibit A"]["picture"], asked["Picture Equation"]["result_picture"]):
+        assert described.startswith(generation.PROMPT_DESCRIPTION) and generation.ODD in described
+    firsts = {
+        name: [slot for slot, source in _recipe(name).slots() if getattr(source, "generate_first", False)]
+        for name in ("Exhibit A", "Picture Equation", "Before And After")
+    }
+    # (an 'after' is generated as the budget allows, after them)
+    assert firsts == {"Exhibit A": ["picture"], "Picture Equation": ["result_picture"], "Before And After": []}
+    assert set(prompt.generated(_recipe("Before And After"), talk)) == {
+        ("after_picture", prompt._prompt_description(dict(_recipe("Before And After").slots())["after_picture"]))
+    }
+    # (a slot without a hint is described as before)
+    assert prompt._prompt_description(HOBBY) == f"{generation.PROMPT_DESCRIPTION}, for {HOBBY.intent}"
+
+
+def test_a_diagrams_picture_in_its_place_is_generated_first_from_the_prompt_the_model_wrote():
+    import dataclasses
+
+    from talkgenerator.models.plan import SlidePlan
+    from talkgenerator.plan import kinds, prompt
+
+    talk = _painting_talk()
+    venn = _recipe("Venn Diagram")
+    tried = dataclasses.replace(venn, picture_first=True)
+    assert kinds.PICTURE not in dict(prompt.generated(venn, talk))
+    assert generation.ODD in dict(prompt.generated(tried, talk))[kinds.PICTURE]
+    plan = SlidePlan(
+        kind=venn.kind,
+        concept="owls",
+        texts={"title": "Owls and lies"},
+        images={kinds.PICTURE: "owl in a suit"},
+        prompts={kinds.PICTURE: "an owl in a judge's robe, banging a gavel on a branch"},
+    )
+    picture, recipe = kinds.picture_version(plan, tried)
+    assert picture.prompts == {"image": "an owl in a judge's robe, banging a gavel on a branch"}
+    assert recipe.slots()[0][1].generate_first and recipe.slots()[0][1].prompt_hint == generation.ODD
+    # (a real chart in a chart's place isn't generated, nor a diagram box's picture: D91)
+    chart = dataclasses.replace(_recipe("Trend Chart"), picture_first=True)
+    assert kinds.PICTURE not in dict(prompt.generated(chart, talk))
+    assert not kinds.box_picture_slot().generate
+
+
+def test_a_talk_that_generates_pictures_has_more_of_the_slides_whose_pictures_are_their_jokes():
+    from talkgenerator.images import context as image_context
+    from talkgenerator.schema import presentation_schema
+
+    first = ImageSlot("an odd picture", aesthetic="photo", generate=True, generate_first=True)
+
+    def slide(name, slot):
+        return SlideGeneratorData(
+            slide_generator_types.ImageSlideGenerator.of(StaticGenerator(name), slot),
+            weight_function=ConstantWeightFunction(1),
+            name=name,
+            llm=Recipe("image", (slot,)),
+        )
+
+    schema = PresentationSchema(
+        seed_generator=IdentityTopicGenerator,
+        title_generator=lambda context: "Talking about " + context["seed"],
+        slide_generators=[slide("Joke", first), slide("Hobby", HOBBY), slide("Photo", PHOTO)],
+    )
+
+    def weights(generation_=None):
+        with image_context.for_talk(image_context.ImageContext(generation=generation_)):
+            return {g.name: w for w, g in schema._get_weighted_generators_for_slide_nr(3, 10, set())}
+
+    boost = presentation_schema.GENERATED_FIRST_BOOST
+    assert weights() == {"Joke": 1, "Hobby": 1, "Photo": 1}
+    assert weights(_painting_talk()) == {"Joke": boost, "Hobby": 1, "Photo": 1}

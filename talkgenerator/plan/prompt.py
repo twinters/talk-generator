@@ -28,7 +28,7 @@ from talkgenerator.llm.base import Message, TextRequest
 from talkgenerator.models.plan import SlidePlan
 from talkgenerator.names import NameRequest
 from talkgenerator.plan import languages
-from talkgenerator.plan.kinds import KINDS, PRESENTER_JOB, TALK_TITLE, Recipe, TextField
+from talkgenerator.plan.kinds import KINDS, PICTURE, PRESENTER_JOB, TALK_TITLE, Recipe, TextField
 from talkgenerator.titles import OWN_TITLE, TitleRequest
 from talkgenerator.util import random_util
 
@@ -494,18 +494,24 @@ def generated(recipe: Recipe, generation: ImageGeneration | None) -> list[tuple[
     if generation is None:
         return []
     queried = set(recipe.image_queries())
+    # (and the picture a chart or diagram tries in its place, when it does: see talkgenerator.plan.kinds.PictureFirst)
+    first = KINDS[recipe.kind].picture_first if recipe.picture_first else None
+    tried = [(PICTURE, first.slot())] if first is not None else []
     return [
         (name, _prompt_description(source))
-        for name, source in recipe.slots()
+        for name, source in [*recipe.slots(), *tried]
         if name in queried and generation.prefers(source)
     ]
 
 
 def _prompt_description(source: Any) -> str:
     intent = getattr(source, "intent", "") or "the picture"
+    hint = getattr(source, "prompt_hint", "")
     cover = getattr(source, "aesthetic", "") == "book-covers"
-    return f"{PROMPT_DESCRIPTION}, for {intent}" + (
-        "; a book cover has the book's title on it, in quotes" if cover else ""
+    return (
+        f"{PROMPT_DESCRIPTION}, for {intent}"
+        + (f": {hint}" if hint else "")
+        + ("; a book cover has the book's title on it, in quotes" if cover else "")
     )
 
 

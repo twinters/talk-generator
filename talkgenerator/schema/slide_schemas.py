@@ -7,6 +7,7 @@ from talkgenerator.datastructures.slide_generator_data import (
     PeakedWeight,
     SlideGeneratorData,
 )
+from talkgenerator.images.generation import ODD
 from talkgenerator.images.slots import ImageSlot
 from talkgenerator.plan.kinds import (
     CLUSTERED,
@@ -1338,11 +1339,25 @@ karaoke_slide_generators = _register(
 # inkblot), and a before and after. One to three pictures a slide, as a slide has 8 seconds on talkgenerator.com before
 # something stands in for it (D67); an equation's things are emoji where their pictures aren't found in time, and "What
 # do you see?" an inkblot. Talks without fair use (ted) have no pareidolia, which only Reddit has: their "What do you
-# see?" is an inkblot
-_ODD_PICTURE = ImageSlot("an odd picture, as the evidence in a case", aesthetic="weird-stock", generate=True)
+# see?" is an inkblot. In a talk that generates pictures, the pictures that are these slides' jokes are generated
+# first, as odd scenes that no search finds (D91): Exhibit A's, what an equation adds up to; and an 'after' as well, as
+# the budget allows
+_ODD_PICTURE = ImageSlot(
+    "an odd picture, as the evidence in a case",
+    aesthetic="weird-stock",
+    generate=True,
+    generate_first=True,
+    prompt_hint=ODD,
+)
 _OPTION = ImageSlot("one of two things for the audience to pick from", aesthetic="weird-stock")
 _THING = ImageSlot("a thing in a picture equation", aesthetic="photo")
-_SURPRISE = ImageSlot("what two things make together in a picture equation: a surprise", aesthetic="weird-stock")
+_SURPRISE = ImageSlot(
+    "what two things make together in a picture equation: a surprise",
+    aesthetic="weird-stock",
+    generate=True,
+    generate_first=True,
+    prompt_hint=ODD,
+)
 # (searched for the plan's query, and then for any face: a planned search gets no subreddit's hot posts when it finds
 # none, as a classic one does, and a face in a thing to do with the topic is rare)
 _PAREIDOLIA = ImageSlot(
@@ -1350,7 +1365,10 @@ _PAREIDOLIA = ImageSlot(
 )
 _BEFORE = ImageSlot("the 'before' of a transformation", aesthetic="photo")
 _AFTER = ImageSlot(
-    "the 'after' of a transformation, which has nothing to do with its 'before'", aesthetic="weird-stock"
+    "the 'after' of a transformation, which has nothing to do with its 'before'",
+    aesthetic="weird-stock",
+    generate=True,
+    prompt_hint=ODD,
 )
 _WORDS = "in two to six plain English words"
 _EXHIBIT_HINTS = {

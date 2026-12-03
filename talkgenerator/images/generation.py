@@ -4,11 +4,15 @@ A talk generates pictures only when it's given an image generator (generate_pres
 TALKGENERATOR_IMAGE_GENERATOR: see talkgenerator.images.generators), never because a key is set, and only on planned
 slides (by a language model, or a plan from the Skill), whose texts and prompts say what a picture is to show. Then:
 
-- For slots stock photos can't show well (`ImageSlot.generate`): the presenter's weird hobby, the cover of the book
-  they wrote, an old photo of a moment in the concept's made-up history, the portrait of a made-up historical figure,
-  a made-up news story's photo. Such a slot's stock photo is searched for as before, and the slide comes with it; once
-  the slide is settled, its picture is generated in the background, and takes the stock photo's place when it comes
-  in (a talk that streams hands the slide over again: slide.updated). A refused or failed one keeps the stock photo.
+- For slots stock photos can't show well (`ImageSlot.generate`): first of all the pictures that are a slide's joke,
+  for the presenter to explain (D91: Exhibit A's, what a picture equation adds up to, a diagram's picture in its
+  place), whose pictures come first (`ImageSlot.generate_first`) and whose prompts the plan
+  writes as an odd scene that ties the slide to something nobody expects (ODD); and then, as the budget allows, the
+  presenter's weird hobby, the cover of the book they wrote, an old photo of a moment in the concept's made-up history,
+  the portrait of a made-up historical figure, a made-up news story's photo, the 'after' of a before and after. Such a
+  slot's stock photo is searched for as before, and the slide comes with it; once the slide is settled, its picture is
+  generated in the background, and takes the stock photo's place when it comes in (a talk that streams hands the slide
+  over again: slide.updated). A refused or failed one keeps the stock photo.
 - As a fallback, for a planned slide whose image the search can't find at all (after its query and its concept): on
   the slide's last try, while it's settled, its picture is generated then and there.
 
@@ -106,6 +110,17 @@ PROMPT_DESCRIPTION: Final = (
     "10 to 40 words saying what the picture shows, concretely (who or what, doing what, where, and how it looks), as "
     "a photographer or painter would describe it; people in it are made up, never real or famous ones, and it has no "
     "logos, brands or trademarked characters"
+)
+
+
+# What the language model is told of a picture that is a slide's joke, for the presenter to explain (D91): the scene
+# a generated picture shows best, which no search finds, rather than a plain picture of the slide's words (which a stock
+# photo shows as well); with no words in it, as a presenter reads words instead of playing
+ODD: Final = (
+    "what no stock photo shows: one striking, odd scene that ties this slide to something nobody expects, with a story "
+    "in it for the presenter to explain (such as an animal or a thing doing a human job, something at an absurd scale, "
+    "two worlds that never meet, or an everyday scene with one thing badly wrong), never a plain picture of the "
+    "slide's words, and without words, signs or captions in it"
 )
 
 

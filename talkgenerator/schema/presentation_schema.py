@@ -2927,8 +2927,11 @@ class PresentationSchema:
         self, slide_nr, total_slides, prohibited_generators, persona: Persona | None = None
     ):
         """Every generator that's allowed, with its weight for the slide: its own, half of it for a kind of slide that's
-        mostly words (D85: see talkgenerator.plan.kinds.wordiness), times the persona's multiplier for its tags (see
+        mostly words (D85: see talkgenerator.plan.kinds.wordiness), more for a slide whose picture is its joke in a talk
+        that generates pictures (D91: see GENERATED_FIRST_BOOST), times the persona's multiplier for its tags (see
         talkgenerator.personas.Persona.weight)."""
+        generation = image_context.current().generation
+        generating = generation is not None and generation.active
         weighted_generators = []
         for i in range(len(self._slide_generators)):
             generator = self._slide_generators[i]
@@ -2936,6 +2939,8 @@ class PresentationSchema:
                 continue
             weight = generator.get_weight_for(slide_nr, total_slides)
             weight *= wordiness(generator.llm.kind if generator.llm is not None else None)
+            if generating and _generates_first(generator):
+                weight *= GENERATED_FIRST_BOOST
             if persona is not None:
                 weight *= persona.weight(generator.get_tags())
             weighted_generators.append((weight, generator))
@@ -2982,6 +2987,18 @@ class PresentationSchema:
             )
             self._unservable[key] = known
         return known
+
+
+# In a talk that generates pictures, the slides whose pictures it generates first, as they're the slides' jokes
+# (Exhibit A, what a picture equation adds up to: see ImageSlot.generate_first), come this many times as often (D91):
+# so that its few generated pictures are its main pictures, more than its smaller ones
+GENERATED_FIRST_BOOST: Final = 2.0
+
+
+def _generates_first(generator: SlideGeneratorData) -> bool:
+    """Whether a slide generator's recipe has a slot whose generated picture comes first (D91)."""
+    recipe = generator.llm
+    return recipe is not None and any(getattr(source, "generate_first", False) for _, source in recipe.slots())
 
 
 # Helper functions

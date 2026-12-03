@@ -46,6 +46,9 @@ class ImageSlot:
     # And its picture comes first, where a talk's budget can't generate them all: the talk keeps a picture of its
     # budget for each such slot it has (a book report's cover, whose made-up title only a generated one shows: D80)
     generate_first: bool = False
+    # What the language model writing its generated picture's prompt is told the picture is to be, beyond what every
+    # prompt is (see talkgenerator.images.generation.PROMPT_DESCRIPTION): a slide's joke, say (generation.ODD, D91)
+    prompt_hint: str = ""
     # What a picture's description may not be, for this slot, beside what no slide shows (see safety): a title photo
     # of one person, who could pass for the presenter (D81: see talkgenerator.title_pictures.alone)
     unwanted: Callable[[str], bool] | None = None
