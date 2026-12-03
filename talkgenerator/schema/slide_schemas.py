@@ -784,6 +784,9 @@ _CHART_CONCLUSION = (
     "a confident conclusion about the concept that the chart supposedly proves, as if it were obvious (the chart is a "
     "real one, about something else entirely)"
 )
+# (a judge looking at talks as an improviser found a real chart among the least playable slides, 2.79 out of 5 on 28,
+# unreadable most of all, still 2.67 on 6 after D86)
+REDDIT_CHART_WEIGHT: Final = 0.4
 chart_slide_generators = (
     _register(
         "reddit_chart",
@@ -792,9 +795,9 @@ chart_slide_generators = (
                 slide_generator_types.FullImageSlideGenerator.of(
                     cg.chart_conclusion_or_none_generator, cg.reddit_chart_generator
                 ),
-                # (4 until D86: real charts are mostly too dense to read at a glance, and a chart of the talk's own
-                # does better in their place)
-                weight_function=ConstantWeightFunction(1),
+                # (4 until D86, and 1 until D109: real charts are mostly too dense to read at a glance, and a chart of
+                # the talk's own does better in their place)
+                weight_function=ConstantWeightFunction(REDDIT_CHART_WEIGHT),
                 allowed_repeated_elements=0,
                 tags=["chart"],
                 name="Reddit Chart",
