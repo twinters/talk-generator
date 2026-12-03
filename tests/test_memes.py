@@ -135,6 +135,18 @@ def test_an_open_template_can_leave_its_punchline_to_the_presenter():
     assert slide.to_deck_slide().element("text_2").text == "???"
 
 
+def test_a_memes_captions_are_asked_for_in_a_few_words():
+    # (labels the presenter explains, not the joke spelled out: D112; a longer one is still kept whole in its room)
+    from talkgenerator.schema.slide_schemas import MEME_CAPTION_LENGTH, _meme_variants
+
+    for variant in _meme_variants():
+        assert variant.limits and max(variant.limits.values()) <= MEME_CAPTION_LENGTH, variant.queries
+        assert all(variant.rooms[field] >= limit for field, limit in variant.limits.items()), variant.queries
+    drake = next(variant for variant in RECIPE.variants if variant.queries["template"] == DRAKE.id)
+    field = Recipe("meme", limits=drake.limits, rooms=drake.rooms).text_field(KINDS["meme"].texts[0])
+    assert field.max_length == MEME_CAPTION_LENGTH and field.room > MEME_CAPTION_LENGTH
+
+
 def test_gru_s_fourth_board_repeats_the_third():
     assert GRU.captions == 3 and len(GRU.boxes) == 4
     assert GRU.texts(["Learn", "Teach", "Oops"]) == ["Learn", "Teach", "Oops", "Oops"]

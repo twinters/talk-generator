@@ -994,6 +994,10 @@ mockup_slide_generators_copyright_free = _register(
 _MEME_BRIEF = "A meme about the concept"
 MEME_WEIGHT = 7
 MEME_ROOM_SIZE = 30  # (the font size, in canvas pixels, at which a box's room is how long a caption is kept whole)
+# (a caption is asked for in a label's few words, however much its box holds, and the presenter tells the rest: a judge
+# looking at talks as an improviser found the joke spelled out on 11 of 15 memes, their captions whole sentences of up
+# to 73 characters, and asked for labels; D112. A caption that's longer is still kept whole as far as its room goes)
+MEME_CAPTION_LENGTH = 32
 _MEME_CAPTION = max(max(text.max_length, text.room) for text in KINDS["meme"].texts)  # (a caption's own room at most)
 
 
@@ -1013,7 +1017,10 @@ def _meme_variants() -> tuple[Variant, ...]:
         fields = [f"text_{index}" for index in range(1, len(written) + 1)]
         unused = frozenset(f"text_{index}" for index in range(len(written) + 1, memes.MOST_CAPTIONS + 1))
         hints = {field: f"{box.says}, in a few words" for field, box in zip(fields, written, strict=True)}
-        limits = {field: max(12, template.room(box)) for field, box in zip(fields, written, strict=True)}
+        limits = {
+            field: min(MEME_CAPTION_LENGTH, max(12, template.room(box)))
+            for field, box in zip(fields, written, strict=True)
+        }
         # (a caption that's longer is kept whole as far as its box holds it at a smaller size: a meme's captions
         # shrink to 28 pixels, and a caption cut off mid-sentence spoils the joke, D80)
         rooms = {
