@@ -197,6 +197,12 @@ INTRIGUE_INSTRUCTIONS = (
     'watermarks or collages. Answer "none" for a row only when none of its candidates can be tied to what it asks '
     "for.\n\nThe rows:\n"
 )
+# ...and with `pick="stage"`, that and nothing unfit for a stage
+STAGE_LINE = (
+    "Never pick a picture unfit for a stage, one that would make the room wince rather than laugh: injury, illness, "
+    "death, nudity, politics or religion. "
+)
+STAGE_INSTRUCTIONS = INTRIGUE_INSTRUCTIONS.replace("watermarks or collages. ", "watermarks or collages. " + STAGE_LINE)
 
 
 def make_twins(
@@ -212,7 +218,8 @@ def make_twins(
     """Make the setup's talk, and its twins, in one process: the talk as make_talk does, recording its model's answers
     on a cassette (<id>.cassette.json), and then each twin into its own folder from those answers, with a vision pick
     by the model `vision` names, asking for what the twin's pick says: "closest", the candidate closest to what the
-    picture is to show (CLOSEST_INSTRUCTIONS), or "intrigue" (INTRIGUE_INSTRUCTIONS). The searches get the same answers
+    picture is to show (CLOSEST_INSTRUCTIONS), "intrigue" (INTRIGUE_INSTRUCTIONS) or "stage" (that, and nothing unfit
+    for a stage: STAGE_INSTRUCTIONS). The searches get the same answers
     every time (http_util.same_answers), so the decks differ only where a pick took a runner-up: a judge comparing two
     of them judges the picks alone. Returns what each talk cost (a twin's counts its replayed answers as recorded, so
     its vision request costs the difference), the twins' in "twins"."""
@@ -221,7 +228,11 @@ def make_twins(
     from talkgenerator.llm.replay import ReplayProvider
     from talkgenerator.util import http_util
 
-    asks = {"closest": (CLOSEST_SYSTEM, CLOSEST_INSTRUCTIONS), "intrigue": (INTRIGUE_SYSTEM, INTRIGUE_INSTRUCTIONS)}
+    asks = {
+        "closest": (CLOSEST_SYSTEM, CLOSEST_INSTRUCTIONS),
+        "intrigue": (INTRIGUE_SYSTEM, INTRIGUE_INSTRUCTIONS),
+        "stage": (INTRIGUE_SYSTEM, STAGE_INSTRUCTIONS),
+    }
     for _, pick in twins:
         if pick not in asks:
             raise ValueError(f"A vision pick asks for the closest candidate or the most intriguing, not {pick!r}")

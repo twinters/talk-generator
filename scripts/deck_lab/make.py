@@ -12,7 +12,8 @@ them ask for generated pictures with a generator that paints nothing (see shared
 pick (talkgenerator.images.vision) by the model --vision names (the talks' own by default): the twins differ only in
 the pictures the pick changed, for versus.py to judge the pick alone (see shared.make_twins). Several tags, separated
 by commas, make a twin each, and --pick says what each one's pick asks for: the closest candidate, as talkgenerator
-asks (closest), or the one an improviser can do the most with (intrigue).
+asked before D118 (closest), the one an improviser can do the most with, as it asks since (intrigue), or that and
+nothing unfit for a stage (stage).
 """
 
 from __future__ import annotations
@@ -41,7 +42,7 @@ def main() -> int:
     parser.add_argument("--slides", type=int, default=10)
     parser.add_argument("--twin", default="", help="tags for every talk's twins with a vision pick, comma-separated")
     parser.add_argument("--vision", default="", help="the twins' vision pick's model (the talks' own by default)")
-    parser.add_argument("--pick", default="closest", help="what each twin's pick asks for: closest or intrigue")
+    parser.add_argument("--pick", default="closest", help="what each twin's pick asks for: closest, intrigue, stage")
     parser.add_argument("--one", default="", help=argparse.SUPPRESS)  # (a child process: one setup)
     args = parser.parse_args()
     model = shared.MODELS.get(args.model, args.model)
