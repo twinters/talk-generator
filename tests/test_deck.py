@@ -505,16 +505,20 @@ def test_a_deck_of_column_slides_saves_and_opens_again(images, tmp_path):
 
 
 def _role(shape, deck_slide):
-    """The role of the column's element a shape of a themed slide is drawn for (the one in whose box its middle is),
-    or else its name."""
+    """The role of the column's element a shape of a themed slide is drawn for (the smallest of those in whose box its
+    middle is, as a caption may be on a band across its picture: D87, D96), or else its name."""
     x = (shape.left + shape.width / 2) / EMU_PER_PIXEL
     y = (shape.top + shape.height / 2) / EMU_PER_PIXEL
-    for element in deck_slide.elements:
-        box = element.box
-        if element.role.startswith(("content_", "caption_")) and box.x <= x <= box.x + box.w:
-            if box.y <= y <= box.y + box.h:
-                return element.role
-    return shape.name
+    holding = [
+        element
+        for element in deck_slide.elements
+        if element.role.startswith(("content_", "caption_"))
+        and element.box.x <= x <= element.box.x + element.box.w
+        and element.box.y <= y <= element.box.y + element.box.h
+    ]
+    if not holding:
+        return shape.name
+    return min(holding, key=lambda element: element.box.w * element.box.h).role
 
 
 def test_themed_columns_appear_click_by_click_too(images):
