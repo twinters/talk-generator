@@ -181,13 +181,15 @@ gif_with_backup_generator = ImageSlot("a gif, or else a weird picture", aestheti
 
 # An odd picture filling the slide, for the presenter to explain (D92): a weird picture from Reddit, or else a weird
 # stock photo (a talk without fair use: a weird stock photo); in a talk that generates pictures, a generated one first,
-# as an odd scene that no search finds (D91)
+# as an odd scene that no search finds (D91). A scene, which a persona's posts, comics, memes or charts don't show
+# (D115): an anecdote's key moment and a last lesson's picture are one too
 odd_picture_generator = ImageSlot(
     "an odd picture for the presenter to explain, filling the slide",
     aesthetic="weird",
     generate=True,
     generate_first=True,
     prompt_hint=ODD,
+    scene=True,
 )
 odd_picture_copyright_free_generator = odd_picture_generator.but(aesthetic="weird-stock")
 

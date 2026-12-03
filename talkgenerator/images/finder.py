@@ -82,12 +82,13 @@ class RunnersUp:
 def find(slot: ImageSlot, query: str | None, avoid: Collection[ImageData] = ()) -> ImageData | None:
     """The image for the slot, searched with the query (through the slot's own queries, if it has some): None if its
     look, the look's fallbacks and the slot's backups find none that will do. Where the talk's persona has a favourite
-    look for one of them, that's searched first, with its fallbacks (see talkgenerator.images.context.ImageContext)."""
+    look for one of them, that's searched first, with its fallbacks (see talkgenerator.images.context.ImageContext),
+    unless it shows no scene and the slot's picture is one (see ImageSlot.scene)."""
     talk = context.current()
     queries = [template.replace("{}", query or "").strip() for template in slot.queries] or [query or ""]
     tried: set[str] = set()
     for first in (slot.aesthetic, *slot.backups):
-        for start in talk.tries(first):
+        for start in talk.tries(first, unless=profiles.NO_SCENES if slot.scene else ()):
             name: str | None = start
             while name is not None and name not in tried:
                 tried.add(name)

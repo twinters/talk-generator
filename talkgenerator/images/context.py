@@ -5,7 +5,7 @@ The talk sets it (see `for_talk`), and the image finder reads it, in whichever t
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Collection, Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -39,11 +39,14 @@ class ImageContext:
         """The look a slide's look is in this talk (its format's own, if it has one)."""
         return self.looks.get(name, name)
 
-    def tries(self, name: str) -> tuple[str, ...]:
+    def tries(self, name: str, unless: Collection[str] = ()) -> tuple[str, ...]:
         """The looks a slide's look is searched in, in this talk, in order: the persona's favourite for it first (if it
-        has one), and then the look itself, as the talk has it (see look)."""
+        has one, and it isn't one of those it's tried unless: a look whose pictures show no scene, for a slot whose
+        picture is one, see ImageSlot.scene), and then the look itself, as the talk has it (see look)."""
         own = self.look(name)
         favourite = self.persona_looks.get(name)
+        if favourite in unless:
+            favourite = None
         return (favourite, own) if favourite is not None and favourite != own else (own,)
 
 

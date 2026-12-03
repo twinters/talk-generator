@@ -222,6 +222,12 @@ FLAVOURS: Final[dict[str, Flavour]] = {
 }
 
 
+# The flavours whose pictures show no scene: posts, comics, memes and charts, mostly words to read out. A slot whose
+# picture is a scene its slide's words are about doesn't search one first where it's a persona's favourite look (see
+# talkgenerator.images.slots.ImageSlot.scene, D115)
+NO_SCENES: Final = frozenset({"memes", "bad-charts", "corporate-cringe"})
+
+
 def reddit(flavour: str) -> str:
     """The name of a flavour pack's subreddits as a source (see talkgenerator.images.catalog)."""
     return f"reddit:{flavour}"

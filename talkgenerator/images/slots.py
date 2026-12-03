@@ -52,6 +52,11 @@ class ImageSlot:
     # What a picture's description may not be, for this slot, beside what no slide shows (see safety): a title photo
     # of one person, who could pass for the presenter (D81: see talkgenerator.title_pictures.alone)
     unwanted: Callable[[str], bool] | None = None
+    # Its picture is a scene the slide's words are about (an odd picture for the presenter to explain, an anecdote's
+    # key moment, a last lesson's): a persona's favourite look whose pictures show no scene (posts, comics, memes and
+    # charts: profiles.NO_SCENES) isn't searched for it first. On such slides those played 2.87 out of 5 (23 slides),
+    # mostly as words to read out, against 4.16 for the other looks' pictures (201 slides): D115
+    scene: bool = False
 
     def __post_init__(self) -> None:
         for look in (self.aesthetic, *self.backups):

@@ -667,6 +667,30 @@ def test_a_persona_s_favourite_look_goes_first_and_the_slot_s_own_look_after(sou
     assert talk.tries("plain") == ("empty", "favourite") and talk.tries("other") == ("other",)
 
 
+def test_a_scene_is_never_searched_first_in_a_persona_s_favourite_look_that_shows_none(sources, look, monkeypatch):
+    # (an odd picture to explain, an anecdote's key moment, a last lesson's: posts, comics, memes and charts played 2.87
+    # on such slides, mostly read out, against 4.16 for the other looks' pictures: D115)
+    from talkgenerator.schema import content_generators
+
+    assert content_generators.odd_picture_generator.scene
+    assert content_generators.odd_picture_copyright_free_generator.scene
+    assert all(profiles.profile(name) for name in profiles.NO_SCENES)
+    # (the professor's charts, say, but a medieval historian's weird medieval art still goes first)
+    professor = context.ImageContext(persona_looks={"weird": "bad-charts"})
+    assert professor.tries("weird", unless=profiles.NO_SCENES) == ("weird",)
+    assert professor.tries("weird") == ("bad-charts", "weird")
+    historian = context.ImageContext(persona_looks={"weird": "medieval"})
+    assert historian.tries("weird", unless=profiles.NO_SCENES) == ("medieval", "weird")
+    sources("fake-a")
+    sources("fake-b")
+    look("plain", [SourceUse("fake-a")])
+    look("favourite", [SourceUse("fake-b")])
+    monkeypatch.setattr(profiles, "NO_SCENES", frozenset({"favourite"}))
+    favourite = {"plain": "favourite"}
+    assert "fake-b" in _find(ImageSlot(aesthetic="plain"), persona_looks=favourite).get_image_url()
+    assert "fake-a" in _find(ImageSlot(aesthetic="plain", scene=True), persona_looks=favourite).get_image_url()
+
+
 def test_a_slot_can_say_the_queries_it_searches_with(sources, look):
     fake = sources("fake-a")
     look("fake", [SourceUse("fake-a")])
