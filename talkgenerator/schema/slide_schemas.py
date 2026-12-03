@@ -1098,6 +1098,10 @@ fun_fact_slide_generators_copyright_free = _register(
 # talkgenerator.plan.kinds.PROBLEM_ANGLES), over a picture of it or beside one that shows it (generated, in a talk that
 # generates pictures); a classic one from the TED pack's problems
 PROBLEM_WEIGHT = 26  # (at the third slide: a quarter to a third of TED-like talks open on their problem)
+# (its picture beside it, never behind it, in a talk a language model plans: D103. Behind the problem, shaded, it came
+# from a calm backdrop's sources, and a judge looking at talks as an improviser would found it boring, 2.45 out of 5 on
+# 11 slides, to 3.25 for one beside it that shows the problem, on 8)
+PROBLEM_PICTURE_BEHIND: Final = 0.0
 _PROBLEM_PICTURE = ImageSlot(
     "a picture that shows the problem the talk is about, as it happens", aesthetic="weird-stock", generate=True
 )
@@ -1146,7 +1150,7 @@ problem_slide_generators = _register(
                     "kicker": "a short heading over the problem, as a TED speaker would open with it, such as 'Picture "
                     "this' or 'Sound familiar?'",
                 },
-                variants=problem_variants(_PROBLEM_ANGLES),
+                variants=problem_variants(_PROBLEM_ANGLES, behind=PROBLEM_PICTURE_BEHIND),
             ),
         )
     ],

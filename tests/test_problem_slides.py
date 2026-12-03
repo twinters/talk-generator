@@ -209,6 +209,20 @@ def test_the_dice_pick_an_angle_and_a_picture_behind_or_beside():
     }
 
 
+def test_a_ted_like_talks_planned_problem_shows_its_picture_beside_it():
+    # (behind it, shaded, it was a calm backdrop that a judge found boring: D103)
+    recipe = slide_generators.get("Problem").llm
+    assert recipe.variants and all(variant.omit >= {"background"} for variant in recipe.variants)
+    assert all(
+        variant.note.endswith(("beside a picture that shows it", "beside a picture that shows it, alone"))
+        for variant in recipe.variants
+    )
+    assert len(recipe.variants) == 2 * len(PROBLEM_ANGLES)
+    assert {variant.omit for variant in slide_generators.get("Problem (Pitch)").llm.variants} >= {
+        frozenset({"photo"})
+    }  # (a pitch's, as it was)
+
+
 def test_the_request_says_the_slides_angle_and_where_its_picture_goes():
     generator = slide_generators.get("Problem (Pitch)")
     recipe = generator.llm.varied(random_util.Rng(3))
