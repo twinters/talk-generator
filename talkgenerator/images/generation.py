@@ -5,8 +5,8 @@ TALKGENERATOR_IMAGE_GENERATOR: see talkgenerator.images.generators), never becau
 slides (by a language model, or a plan from the Skill), whose texts and prompts say what a picture is to show. Then:
 
 - For slots stock photos can't show well (`ImageSlot.generate`): first of all the pictures that are a slide's joke,
-  for the presenter to explain (D91: Exhibit A's, what a picture equation adds up to, a diagram's picture in its
-  place), whose pictures come first (`ImageSlot.generate_first`) and whose prompts the plan
+  for the presenter to explain (D91: an odd picture filling the slide, D92; Exhibit A's, what a picture equation adds
+  up to, a diagram's picture in its place), whose pictures come first (`ImageSlot.generate_first`) and whose prompts the plan
   writes as an odd scene that ties the slide to something nobody expects (ODD); and then, as the budget allows, the
   presenter's weird hobby, the cover of the book they wrote, an old photo of a moment in the concept's made-up history,
   the portrait of a made-up historical figure, a made-up news story's photo, the 'after' of a before and after. Such a

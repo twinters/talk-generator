@@ -1,3 +1,4 @@
+from talkgenerator.images.generation import ODD
 from talkgenerator.images.slots import ImageSlot
 from talkgenerator.schema.content_generator_structures import (
     ConceptNetMapper,
@@ -177,6 +178,18 @@ neutral_or_weird_image_generator = CombinedGenerator((1, neutral_image_generator
 # stay possible.
 weird_image_with_backup_generator = ImageSlot("a weird picture", aesthetic="weird")
 gif_with_backup_generator = ImageSlot("a gif, or else a weird picture", aesthetic="gifs", backups=("weird",))
+
+# An odd picture filling the slide, for the presenter to explain (D92): a weird picture from Reddit, or else a weird
+# stock photo (a talk without fair use: a weird stock photo); in a talk that generates pictures, a generated one first,
+# as an odd scene that no search finds (D91)
+odd_picture_generator = ImageSlot(
+    "an odd picture for the presenter to explain, filling the slide",
+    aesthetic="weird",
+    generate=True,
+    generate_first=True,
+    prompt_hint=ODD,
+)
+odd_picture_copyright_free_generator = odd_picture_generator.but(aesthetic="weird-stock")
 
 # OLD/VINTAGE: old photos in black and white or sepia, and old photos of people and painted portraits
 vintage_person_generator = ImageSlot("an old photo or a painted portrait of someone", aesthetic="old-people")

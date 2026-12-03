@@ -2990,7 +2990,8 @@ class PresentationSchema:
 
 
 # In a talk that generates pictures, the slides whose pictures it generates first, as they're the slides' jokes
-# (Exhibit A, what a picture equation adds up to: see ImageSlot.generate_first), come this many times as often (D91):
+# (an odd picture filling the slide, D92; Exhibit A, what a picture equation adds up to: see
+# ImageSlot.generate_first), come this many times as often (D91):
 # so that its few generated pictures are its main pictures, more than its smaller ones
 GENERATED_FIRST_BOOST: Final = 2.0
 

@@ -305,6 +305,28 @@ history_slide_generators_copyright_free = _register(
 # (Without an example: the free models wrote the example's teaser on every gif)
 _TEASER = "two to four words of your own that build up to the gif, or empty for none"
 
+# An odd picture filling the slide, for the presenter to explain (D92): the punchline an improviser sets up before
+# clicking to it ("At first we thought..., but it turned out to be this:"), which no slide was but a gif's and a meme's
+_ODD_HINTS = {
+    "title": "two to four words of your own that set the picture up without saying what it shows, or empty for none",
+    "image_query": "an image search query for an odd, surprising picture to do with the concept, which the presenter "
+    "has to explain: something concrete and strange, in two to six plain English words",
+}
+_ODD_BRIEF = "An odd picture filling the slide, for the presenter to explain"
+
+
+def _odd_picture(slot: ImageSlot, name: str) -> SlideGeneratorData:
+    return SlideGeneratorData(
+        slide_generator_types.FullImageSlideGenerator.of(
+            CombinedGenerator((2, NoneGenerator()), (1, cg.default_slide_title_generator)), slot
+        ),
+        weight_function=BetweenWeight(1, after=2, before=1),  # (as _middle: in the middle of a talk)
+        tags=["full_image", "odd_picture"],
+        name=name,
+        llm=Recipe("full_image", (slot,), brief=_ODD_BRIEF, hints=_ODD_HINTS),
+    )
+
+
 single_image_slide_generators = _register(
     "single_image",
     [
@@ -348,6 +370,7 @@ single_image_slide_generators = _register(
             name="Full Screen Neutral Images",
             llm=Recipe("full_image", (cg.neutral_image_generator,), brief="A photo, filling the slide"),
         ),
+        _odd_picture(cg.odd_picture_generator, "Full Screen Odd Picture"),
     ],
 )
 
@@ -392,6 +415,7 @@ single_image_slide_generators_copyright_free = _register(
             name="Single Image Copyright free",
             llm=Recipe("image", (cg.copyright_free_generator,), brief="A photo with a title"),
         ),
+        _odd_picture(cg.odd_picture_copyright_free_generator, "Full Screen Odd Picture (CRF)"),
     ],
 )
 
@@ -1826,6 +1850,7 @@ default_max_allowed_tags = {
     "reviews": 1,
     "error_message": 1,
     "exhibit": 2,  # (Exhibit A, and later in the talk, now and then, Exhibit B: D78)
+    "odd_picture": 1,  # (an odd picture filling the slide: D92)
     "pick_one": 1,
     "equation": 1,
     "what_do_you_see": 1,

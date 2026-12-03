@@ -880,3 +880,21 @@ def test_a_talk_that_generates_pictures_has_more_of_the_slides_whose_pictures_ar
     boost = presentation_schema.GENERATED_FIRST_BOOST
     assert weights() == {"Joke": 1, "Hobby": 1, "Photo": 1}
     assert weights(_painting_talk()) == {"Joke": boost, "Hobby": 1, "Photo": 1}
+
+
+def test_an_odd_picture_fills_a_slide_in_every_ted_like_talk_once_at_most():
+    from talkgenerator.schema.presentation_schema_types import schemas
+    from talkgenerator.schema.slide_schemas import default_max_allowed_tags
+
+    # (D92: a weird picture from Reddit, or a weird stock photo without fair use; a generated one first, D91)
+    for schema_name, name, look in (
+        ("default", "Full Screen Odd Picture", "weird"),
+        ("ted", "Full Screen Odd Picture (CRF)", "weird-stock"),
+    ):
+        schema = schemas.get(schema_name)
+        odd = next(generator for generator in schema._slide_generators if generator.name == name)
+        (slot, source), *others = odd.llm.slots()
+        assert not others and odd.llm.kind == "full_image" and source.aesthetic == look
+        assert source.generate and source.generate_first and source.prompt_hint == generation.ODD
+        assert "odd_picture" in odd.get_tags() and odd.get_weight_for(1, 10) == 0 < odd.get_weight_for(4, 10)
+    assert default_max_allowed_tags["odd_picture"] == 1
