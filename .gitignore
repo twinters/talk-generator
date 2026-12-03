@@ -89,3 +89,5 @@ installed-requirements.txt
 
 # The prompt lab's talks and judgements (scripts/prompt_lab)
 scripts/prompt_lab/work/
+# The deck lab's talks, slide pictures and judgements (scripts/deck_lab)
+scripts/deck_lab/work/

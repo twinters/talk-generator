@@ -1,0 +1,44 @@
+# Deck lab
+
+See talks as an improviser meets them: made by talkgenerator itself, with real picture searches and themes, rendered
+slide by slide with the previewer, and judged from those pictures by a vision model playing a seasoned PowerPoint
+karaoke presenter. Where the prompt lab (`scripts/prompt_lab`) tunes a talk's words with stand-in pictures, the deck
+lab tunes what a talk shows: which slides come up, their layouts, their pictures and their words, together.
+
+A variant is the code as it is when its talks are made. Make talks with a tag, judge them, sum the judgements up, change
+something, make and judge them again with another tag, and compare:
+
+```bash
+python scripts/deck_lab/make.py --tag base --model opus --jobs 5
+python scripts/deck_lab/look.py --tag base
+python scripts/deck_lab/report.py --tag base
+python scripts/deck_lab/make.py --tag charts --model opus --jobs 5
+python scripts/deck_lab/look.py --tag charts
+python scripts/deck_lab/versus.py --a base --b charts
+```
+
+- `shared.py` has the setups: 24 English topics typed as a visitor of talkgenerator.com would (`--set main`), eight
+  in any format (`--set mixed`) and four Dutch ones (`--set nl`), each with its own seed, so two variants' talks of a
+  setup share their dice where the code doesn't change them. `--model` takes `opus`, `sonnet`, `haiku` or `free`
+  (OpenRouter's free router, the site's Basic AI); `--images` an image generator for generated pictures (none by
+  default, which costs nothing).
+- `make.py` leaves, per talk, `work/<tag>/<id>.pptx`, its deck (`.deck.json`), a picture of every slide
+  (`<id>/slide-NN.png`), a contact sheet (`.sheet.png`), the facts of its slides (`.slides.json`: kind, layout, slide
+  generator, words, pictures and their sources, looks and share of the slide) and a log of its warnings.
+- `look.py` shows a judge every slide of a talk, in order, and asks per slide for the line it would open with, whether
+  it sets up or lands a punchline, how playable it is and how intriguing its pictures are (1 to 5), how its picture
+  fits the talk, whether it has too many words or too small a picture, its problems (from a fixed list) and one fix;
+  and for the deck, a score out of 10, what it lacks and what it has too much of.
+- `report.py` sums a variant's judgements up by slide generator, kind of slide, layout, picture source (a subreddit,
+  a stock site, a museum), look and share of the slide in pictures, lists the decks' notes and the fixes the judge
+  asked for per slide generator: `work/<tag>/report.md`. `split.py` splits them by generator, kind and layout at once
+  (a chart that came out as a real chart's picture, say).
+- `versus.py` shows a judge a setup's two decks of two variants, blind (the order alternates), and asks which does
+  better on five questions: intriguing pictures, playable, reads at a glance, funny, overall. `work/versus-<a>-<b>.md`
+  has the score and every reason.
+- `relayout.py` lays a made slide out again in a layout of your choice, with its real pictures, to see a new layout
+  before making talks with it.
+
+Outputs go to `scripts/deck_lab/work/`, which git ignores, with an HTTP cache of the lab's own. The keys come from the
+repository's `.env` (`ANTHROPIC_API_KEY`, and the picture sources' keys). An Opus talk takes about two minutes and
+$0.13, and an Opus judgement of it about $0.08.

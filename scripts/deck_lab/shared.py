@@ -1,0 +1,314 @@
+"""The deck lab's shared code: talks made as talkgenerator makes them, with real picture searches (unlike the prompt lab,
+whose talks have stand-in pictures), drawn slide by slide with talkgenerator's previewer, so that a judge who can see
+looks at the slides as a presenter does (look.py, versus.py), and what each slide is made of, to sum the judgements up by
+kind of slide, layout, picture source and look (report.py).
+
+A variant is the code as it is when its talks are made: make talks with a tag ("base"), change something, make them
+again with another tag, and compare the two (versus.py). Outputs go to scripts/deck_lab/work/<tag>/, which git ignores;
+the searches of every variant share a cache of their own (work/cache), so that two variants' slides of a setup find
+the same pictures for the same searches.
+"""
+
+from __future__ import annotations
+
+import base64
+import io
+import json
+import os
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+LAB = Path(__file__).resolve().parent
+WORK = LAB / "work"
+CACHE = WORK / "cache"
+
+# The talks a variant is made of, one setup each: what's typed, a seed (which picks the talk's persona and theme, as on
+# talkgenerator.com, and its slides), a format and the number of slides. Two variants' talks of a setup have the same
+# persona, theme and (but for a change to the mix) the same kinds of slides in the same order.
+_TOPICS = [
+    "penguins",
+    "coffee",
+    "socks",
+    "time travel",
+    "houseplants",
+    "procrastination",
+    "the office printer",
+    "sourdough bread",
+    "volcanoes",
+    "bureaucracy",
+    "cats",
+    "What your sandwich says about your love life",
+    "How to stop a karaoke addiction",
+    "pigeons",
+    "dentists",
+    "the moon",
+    "lawn mowing",
+    "jealousy",
+    "spreadsheets",
+    "ancient Rome",
+    "parking lots",
+    "breakfast cereal",
+    "self-driving cars",
+    "nostalgia",
+]
+SETUPS: list[dict[str, Any]] = [
+    {"id": re.sub(r"[^a-z]+", "-", topic.lower()).strip("-")[:28], "typed": topic, "seed": 101 + number}
+    for number, topic in enumerate(_TOPICS)
+]
+# Talks of every format, as a talk whose seed picks its format (most are TED-like all the same)
+MIXED: list[dict[str, Any]] = [
+    {"id": f"mixed-{name}", "typed": topic, "seed": 201 + number, "schema": "random"}
+    for number, (name, topic) in enumerate(
+        [
+            ("umbrellas", "umbrellas"),
+            ("garden-gnomes", "garden gnomes"),
+            ("left-socks", "Where do all the left socks go?"),
+            ("elevators", "elevators"),
+            ("bees", "bees"),
+            ("hats", "hats"),
+            ("tax-returns", "tax returns"),
+            ("snoring", "snoring"),
+        ]
+    )
+]
+# Talks in Dutch, which a free model writes as often as English ones on talkgenerator.com
+DUTCH: list[dict[str, Any]] = [
+    {"id": f"nl-{name}", "typed": topic, "seed": 301 + number, "language": "nl"}
+    for number, (name, topic) in enumerate(
+        [("fietsen", "fietsen"), ("kaas", "kaas"), ("regen", "regen"), ("vergaderen", "vergaderen")]
+    )
+]
+SETS = {"main": SETUPS, "mixed": MIXED, "nl": DUTCH}
+ALL_SETUPS = [*SETUPS, *MIXED, *DUTCH]
+MODELS = {
+    "opus": "anthropic:claude-opus-5-5",
+    "sonnet": "anthropic:claude-sonnet-5-5",
+    "haiku": "anthropic:claude-haiku-5-5",
+    "free": "openrouter",  # (OpenRouter's free router: talkgenerator.com's Basic AI)
+}
+
+
+def setup(setup_id: str) -> dict[str, Any]:
+    return next(found for found in ALL_SETUPS if found["id"] == setup_id)
+
+
+# MAKING A TALK
+
+
+def make_talk(
+    setup: dict[str, Any], model: str, level: str, folder: Path, images: str = "none", slides: int = 10
+) -> dict[str, Any]:
+    """Make the setup's talk as talkgenerator makes it, with real picture searches; save its deck (JSON and .pptx), a
+    picture of every slide, and what each slide is made of (see slide_facts); return what it cost."""
+    os.environ.setdefault("TALKGENERATOR_CACHE_DIR", str(CACHE))
+    os.environ.setdefault("DISABLE_FACTS", "1")  # (real facts change with the day: a lab compares variants)
+    from talkgenerator import generator
+    from talkgenerator.render import preview
+
+    out = folder / "_out" / setup["id"]
+    _, slide_deck, saved = generator._generate_presentation(
+        schema=setup.get("schema", "default"),
+        slides=setup.get("slides", slides),
+        topic_or_title=setup["typed"],
+        int_seed=setup["seed"],
+        llm=model,
+        llm_level=level,
+        theme="random",
+        language=setup.get("language", "en"),
+        output_folder=str(out),
+        save_ppt=True,
+        open_ppt=False,
+        parallel=4,
+        image_generator=images,
+    )
+    deck = slide_deck.to_deck(schema_name=setup.get("schema", "default"))
+    deck_json = deck.to_json()
+    (folder / f"{setup['id']}.deck.json").write_text(deck_json, encoding="utf-8")
+    if saved:
+        target = folder / f"{setup['id']}.pptx"
+        target.unlink(missing_ok=True)
+        Path(saved).replace(target)
+    store = slide_deck.image_store()
+    pictures = folder / setup["id"]
+    pictures.mkdir(parents=True, exist_ok=True)
+    if deck.style is not None:
+        for number, slide in enumerate(deck.slides, 1):
+            preview.slide_image(slide, slide.style or deck.style, store, 960).save(pictures / f"slide-{number:02}.png")
+        preview.contact_sheet(deck, store, columns=4, width=400).save(folder / f"{setup['id']}.sheet.png")
+    facts = slide_facts(json.loads(deck_json))
+    (folder / f"{setup['id']}.slides.json").write_text(json.dumps(facts, indent=1, ensure_ascii=False), "utf-8")
+    usage = deck.usage
+    return {
+        "id": setup["id"],
+        "cost": getattr(usage, "cost_usd", None),
+        "level": deck.llm_level,
+        "model": deck.language_model,
+        "persona": deck.persona.name if deck.persona else None,
+        "format": deck.schema_name,
+        "theme": deck.theme,
+        "title": deck.title,
+    }
+
+
+# WHAT A SLIDE IS MADE OF
+
+_SKIPPED_ROLES = {"decoration", "credits"}
+CANVAS = 1920 * 1080
+
+
+def _generator(notes: str) -> str:
+    """The slide generator a slide's notes name (how it was made), else ''."""
+    for pattern in (r"Generator: ([^\n]+)", r"Planned: ([^\n(]+)", r"Classic: ([^\n(]+)"):
+        match = re.search(pattern, notes or "")
+        if match:
+            return match.group(1).strip()
+    return ""
+
+
+def _area(boxes: list[dict[str, float]]) -> float:
+    """The share of the canvas that boxes cover (overlaps counted once, on a coarse grid)."""
+    if not boxes:
+        return 0.0
+    step = 20
+    covered = set()
+    for box in boxes:
+        x0, y0 = max(0, int(box["x"] // step)), max(0, int(box["y"] // step))
+        x1, y1 = (
+            min(1920 // step, int((box["x"] + box["w"]) // step)),
+            min(1080 // step, int((box["y"] + box["h"]) // step)),
+        )
+        covered.update((x, y) for x in range(x0, x1) for y in range(y0, y1))
+    return round(len(covered) * step * step / CANVAS, 3)
+
+
+def slide_facts(deck: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every slide's kind, layout, generator, texts (words in all), pictures (source, look, query, licence class, and
+    the share of the slide they cover), and whether it's the title slide or the closer."""
+    facts = []
+    for number, slide in enumerate(deck.get("slides", []), 1):
+        texts = [
+            element["text"]
+            for element in slide.get("elements", [])
+            if element.get("kind") == "text" and element.get("role") not in _SKIPPED_ROLES and element.get("text")
+        ]
+        images = []
+        boxes = []
+        for element in slide.get("elements", []):
+            if element.get("kind") != "image":
+                continue
+            image = element.get("image", {})
+            box = element.get("box")
+            if box:
+                boxes.append(box)
+            images.append(
+                {
+                    "role": element.get("role"),
+                    "source": image.get("source"),
+                    "look": image.get("look"),
+                    "query": image.get("query"),
+                    "license_class": image.get("license_class"),
+                    "share": _area([box]) if box else None,
+                    "url": image.get("url"),
+                }
+            )
+        facts.append(
+            {
+                "number": number,
+                "type": slide.get("type"),
+                "layout": slide.get("layout"),
+                "generator": _generator(slide.get("notes", "")),
+                "texts": texts,
+                "words": sum(len(text.split()) for text in texts),
+                "images": images,
+                "picture_share": _area(boxes),
+                "charts": sum(element.get("kind") == "chart" for element in slide.get("elements", [])),
+                "diagrams": sum(element.get("kind") == "diagram" for element in slide.get("elements", [])),
+                "closer": bool(slide.get("closer")),
+                "notes": slide.get("notes", ""),
+            }
+        )
+    return facts
+
+
+# READING A VARIANT'S TALKS
+
+
+def talks(tag: str) -> list[str]:
+    """The setups a variant has talks of."""
+    folder = WORK / tag
+    return sorted(path.name[: -len(".slides.json")] for path in folder.glob("*.slides.json"))
+
+
+def load_facts(tag: str, setup_id: str) -> list[dict[str, Any]]:
+    return json.loads((WORK / tag / f"{setup_id}.slides.json").read_text(encoding="utf-8"))
+
+
+def load_deck(tag: str, setup_id: str) -> dict[str, Any]:
+    return json.loads((WORK / tag / f"{setup_id}.deck.json").read_text(encoding="utf-8"))
+
+
+def slide_pictures(tag: str, setup_id: str, width: int = 800) -> list[str]:
+    """The talk's slides as JPEGs (base64), width pixels wide, in order."""
+    from PIL import Image
+
+    found = []
+    for path in sorted((WORK / tag / setup_id).glob("slide-*.png")):
+        picture = Image.open(path).convert("RGB")
+        if picture.width != width:
+            picture = picture.resize((width, round(picture.height * width / picture.width)))
+        buffer = io.BytesIO()
+        picture.save(buffer, "JPEG", quality=85)
+        found.append(base64.standard_b64encode(buffer.getvalue()).decode("ascii"))
+    return found
+
+
+# ASKING CLAUDE
+
+PRICES = {  # (dollars per million tokens: in, out)
+    "claude-opus-5-5": (4.0, 20.0),
+    "claude-sonnet-5-5": (2.0, 10.0),
+    "claude-haiku-5-5": (0.10, 0.50),
+}
+SPENT = {"dollars": 0.0}
+
+
+def ask(
+    model: str,
+    system: str,
+    content: list[dict[str, Any]],
+    effort: str = "medium",
+    max_tokens: int = 16000,
+) -> str:
+    """Claude's answer (its text) to a message of content blocks, counting what it cost in SPENT."""
+    import anthropic
+
+    from talkgenerator import settings
+
+    client = anthropic.Anthropic(api_key=settings.anthropic_api_key(), max_retries=4)
+    with client.messages.stream(
+        model=model,
+        max_tokens=max_tokens,
+        system=system,
+        messages=[{"role": "user", "content": content}],
+        output_config={"effort": effort},
+    ) as stream:
+        reply = stream.get_final_message()
+    price_in, price_out = PRICES.get(model, (5.0, 25.0))
+    SPENT["dollars"] += reply.usage.input_tokens * price_in / 1e6 + reply.usage.output_tokens * price_out / 1e6
+    return "".join(block.text for block in reply.content if block.type == "text")
+
+
+def image_block(data: str) -> dict[str, Any]:
+    return {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": data}}
+
+
+def json_in(text: str) -> Any:
+    """The (first) JSON object in a model's answer."""
+    found, _ = json.JSONDecoder().raw_decode(text[text.index("{") :])
+    return found
+
+
+def log(*parts: Any) -> None:
+    print(*parts, flush=True, file=sys.stderr)
