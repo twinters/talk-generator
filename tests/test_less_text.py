@@ -303,7 +303,7 @@ def test_lists_and_diagrams_break_their_pattern_now_and_then(breaking):
         assert 0.28 < len(broken) / len(made) < 0.42, kind
     for kind in ("pyramid", "funnel", "timeline", "venn", "matrix", "flowchart", "iceberg", "process"):
         made, broken = _broken(kind)
-        assert 0.18 < len(broken) / len(made) < 0.32, kind
+        assert 0.28 < len(broken) / len(made) < 0.42, kind  # (a quarter until D100)
     made, broken = _broken("agenda")
     assert 0.13 < len(broken) / len(made) < 0.27
     assert KINDS["quiz"].pattern_break is None and KINDS["cycle"].pattern_break is None
@@ -341,16 +341,55 @@ def test_a_punchline_breaks_as_an_emoji_a_few_words_or_a_picture_in_its_place(br
     # (a list written as one field breaks in its last thing)
     _, broken = _broken("agenda")
     assert all("the last of them" in recipe.hints["items"] for recipe in broken)
-    # (a picture in a thing's place only where the kind's layouts show one: a diagram's punchline is an emoji alone)
+    # (a picture in a thing's place only where the kind's layouts show one: a diagram's punchline is an emoji alone,
+    # or left to the presenter)
     pictured = {kind for kind, made in KINDS.items() if made.pattern_break and "picture" in made.pattern_break.ways}
     assert pictured == {"red_flags", "traffic_flags", "reviews", "org_chart", "tier_list", "alignment_chart"}
     _, broken = _broken("pyramid")
     assert broken and all(
-        recipe.hints["level_1"].endswith(
+        recipe.left_open == {"level_1"}
+        or recipe.hints["level_1"].endswith(
             "a single emoji, nothing else: one that means something (a face, a thing), never a plain shape or colour (the pattern break)"
         )
         for recipe in broken
     )
+
+
+_DIAGRAMS = ("pyramid", "funnel", "timeline", "venn", "matrix", "flowchart", "iceberg", "process")
+
+
+def test_a_diagrams_punchline_is_left_to_the_presenter_now_and_then(images, photos, breaking):
+    # (D100: the slide says "???" there, as an open meme does, and the model writes the rest to lead up to it)
+    from talkgenerator.models.deck import DiagramElement
+    from talkgenerator.plan.realize import realize
+    from talkgenerator.sources import memes
+
+    for kind in _DIAGRAMS:
+        _, broken = _broken(kind)
+        opened = [recipe for recipe in broken if recipe.left_open]
+        assert 0.35 < len(opened) / len(broken) < 0.65, kind  # (half its breaks: the others an emoji alone)
+        for recipe in opened:
+            (field,) = recipe.left_open
+            assert field in KINDS[kind].pattern_break.fields and '"???"' in recipe.brief, kind
+            assert field not in prompt.slide_schema(recipe)["properties"] and field not in recipe.hints, kind
+    # (never a list's: its things are what the presenter reads out)
+    assert {kind for kind, made in KINDS.items() if made.pattern_break and "open" in made.pattern_break.ways} == set(
+        _DIAGRAMS
+    )
+    venn = next(recipe for recipe in _broken("venn")[1] if recipe.left_open and not recipe.pictures)
+    plan = kinds.SlidePlan(
+        kind="venn",
+        recipe="Venn Diagram",
+        concept="geese",
+        texts={"title": "What geese know", "circle_1": "Geese", "circle_2": "Tax forms", "overlap": "Honking"},
+        images={},
+    )
+    made = realize(plan, venn, {"seed": "geese"}, random_util.Rng(1), 0)
+    assert made is not None
+    (diagram,) = [
+        element.diagram for element in made[0].to_deck_slide().elements if isinstance(element, DiagramElement)
+    ]
+    assert diagram.circles == ("Geese", "Tax forms") and diagram.overlap == memes.OPEN_PUNCHLINE
 
 
 def test_without_breaks_a_recipe_is_as_it_was():

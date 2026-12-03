@@ -174,8 +174,8 @@ def _picture_slot(look: str, intent: str, generate: bool = False) -> ImageSlot:
 # now and then in its punchline, its last thing: an emoji alone, a few words where the others are sentences, or a
 # picture in its place (in the kinds whose layouts show one: red flags, reviews, an org chart's boss, a tier list's S
 # tier and an alignment chart's chaotic evil), as 2019's talks put a weird picture in the last of three columns, for a
-# surprise
-PATTERN_BREAK_ODDS: Final = 0.35  # of the lists' slides whose punchline breaks the pattern (a quarter of diagrams')
+# surprise; a diagram's may be left to the presenter instead, as "???" on the slide (see _DIAGRAM_BREAKS)
+PATTERN_BREAK_ODDS: Final = 0.35  # of the lists' slides whose punchline breaks the pattern (diagrams': _DIAGRAM_ODDS)
 # What the model writes for each way, after the field's own description (a list in one field: its last thing)
 _BREAKS: Final = {
     "emoji": "a single emoji, nothing else: one that means something (a face, a thing), never a plain shape or colour",
@@ -190,7 +190,8 @@ class PatternBreak:
     """How a kind's slide breaks its pattern now and then (odds), in its punchline (fields: the first of these that
     the slide has, as its variant leaves some out; which: how the model is told of it): in one of its ways, by weight
     ("emoji", "short", "number", "off": see _BREAKS; "picture": a picture in its place, which the kind's layouts can
-    show). In a list written as one field (listed), it's the field's last thing."""
+    show; "open": left to the presenter, see Recipe.left_open, for a punchline in a field of its own). In a list written
+    as one field (listed), it's the field's last thing."""
 
     fields: tuple[str, ...]
     ways: Mapping[str, float]
@@ -201,7 +202,11 @@ class PatternBreak:
 
 _FLAGS: Final = ("flag_3",)
 _LIST_BREAKS: Final = {"short": 1.0, "emoji": 0.7, "picture": 1.3}
-_DIAGRAM_ODDS: Final = 0.25
+# A diagram's punchline breaks the pattern as an emoji alone, or is left to the presenter (D100): the slide says "???"
+# there (as an open meme's last caption does, D93), and the model writes the rest to lead up to it, as a judge looking
+# at talks as an improviser would kept asking for the punchline's spot left blank, for the presenter to fill in
+_DIAGRAM_BREAKS: Final = {"open": 1.0, "emoji": 1.0}
+_DIAGRAM_ODDS: Final = 0.35  # (a quarter until D100, when its breaks were all emoji)
 
 
 def pictures_first() -> bool:
@@ -349,6 +354,9 @@ class Recipe:
     # Per text field with a limit: how long a text may be before it's cut, when its slide holds more than the model is
     # asked for (a meme's box, whose limit is what it holds at a comfortable size: TextField.room); else its limit
     rooms: Mapping[str, int] = field(default_factory=dict)
+    # Text fields left to the presenter on this slide: it says "???" there (memes.OPEN_PUNCHLINE), for them to fill in,
+    # and the model writes none of them (a diagram's punchline, now and then: see PatternBreak, D100)
+    left_open: frozenset[str] = frozenset()
 
     def text_field(self, text: TextField) -> TextField:
         """A text field of the kind as this slide has it: as long as its limit here allows."""
@@ -358,11 +366,12 @@ class Recipe:
         return dataclasses.replace(text, max_length=limit, room=self.rooms.get(text.name, 0))
 
     def written_fields(self) -> list[TextField]:
-        """The text fields the language model writes for this slide."""
+        """The text fields the language model writes for this slide: not those it does without, finds elsewhere or
+        leaves to the presenter."""
         return [
             self.text_field(text)
             for text in KINDS[self.kind].texts
-            if text.name not in self.omit and text.name not in self.texts_from
+            if text.name not in self.omit and text.name not in self.texts_from and text.name not in self.left_open
         ]
 
     def image_queries(self) -> list[str]:
@@ -446,8 +455,9 @@ class Recipe:
 
     def _broken(self, rng: random_util.Rng) -> Recipe:
         """The recipe with its punchline breaking the pattern (see PatternBreak), that share of the time, in one of
-        its ways: the hint of the punchline's field asks for it (an emoji alone, a few words...), or the slide gets an
-        optional picture in its place (searched with a query the model writes, the field's text where none is found)."""
+        its ways: the hint of the punchline's field asks for it (an emoji alone, a few words...), the slide gets an
+        optional picture in its place (searched with a query the model writes, the field's text where none is found),
+        or it's left to the presenter (see left_open)."""
         kind = KINDS[self.kind]
         pattern = kind.pattern_break
         if pattern is None or not pattern_breaks():
@@ -460,6 +470,13 @@ class Recipe:
         if way is None or field is None:
             return self
         brief = (self.brief or kind.description).rstrip(".")
+        if way == "open":  # (the slide says "???" there, for the presenter to fill in: D100)
+            return dataclasses.replace(
+                self,
+                brief=f'{brief}, {pattern.which} breaking the pattern: the slide says "{memes.OPEN_PUNCHLINE}" there, '
+                "for the presenter to fill in, so write the rest to lead up to it",
+                left_open=self.left_open | {field},
+            )
         if way == "picture":
             query = (
                 f"an image search query for a surprising picture that takes the place of {pattern.which}'s words "
@@ -1467,7 +1484,7 @@ KINDS: Final[dict[str, Kind]] = {
             _venn,
             pictures=BoxPictures({"circle_1": "the first circle", "circle_2": "the second circle"}),
             picture_first=_DIAGRAM_PICTURE,
-            pattern_break=PatternBreak(("overlap",), {"emoji": 1.0}, "what's in all of them", _DIAGRAM_ODDS),
+            pattern_break=PatternBreak(("overlap",), _DIAGRAM_BREAKS, "what's in all of them", _DIAGRAM_ODDS),
         ),
         Kind(
             "matrix",
@@ -1506,7 +1523,7 @@ KINDS: Final[dict[str, Kind]] = {
                 aside="the dot goes in another quadrant",
             ),
             picture_first=_DIAGRAM_PICTURE,
-            pattern_break=PatternBreak(("dot",), {"emoji": 1.0}, "the dot", _DIAGRAM_ODDS),
+            pattern_break=PatternBreak(("dot",), _DIAGRAM_BREAKS, "the dot", _DIAGRAM_ODDS),
         ),
         # Milestone 6's slide types (docs/v5-plan.md, section 8), drawn as texts on shapes
         # (D63: with a picture behind it, or beside it, if one is found, as slides of text are boring)
@@ -1644,7 +1661,7 @@ KINDS: Final[dict[str, Kind]] = {
             _timeline,
             picture_first=_DIAGRAM_PICTURE,
             pattern_break=PatternBreak(
-                ("event_5", "event_4", "event_3"), {"emoji": 1.0}, "the last moment", _DIAGRAM_ODDS
+                ("event_5", "event_4", "event_3"), _DIAGRAM_BREAKS, "the last moment", _DIAGRAM_ODDS
             ),
         ),
         Kind(
@@ -1672,7 +1689,7 @@ KINDS: Final[dict[str, Kind]] = {
                 }
             ),
             picture_first=_DIAGRAM_PICTURE,
-            pattern_break=PatternBreak(("level_1",), {"emoji": 1.0}, "the top", _DIAGRAM_ODDS),
+            pattern_break=PatternBreak(("level_1",), _DIAGRAM_BREAKS, "the top", _DIAGRAM_ODDS),
         ),
         Kind(
             "funnel",
@@ -1697,7 +1714,7 @@ KINDS: Final[dict[str, Kind]] = {
             ),
             picture_first=_DIAGRAM_PICTURE,
             pattern_break=PatternBreak(
-                ("stage_5", "stage_4", "stage_3"), {"emoji": 1.0}, "the narrowest stage", _DIAGRAM_ODDS
+                ("stage_5", "stage_4", "stage_3"), _DIAGRAM_BREAKS, "the narrowest stage", _DIAGRAM_ODDS
             ),
         ),
         Kind(
@@ -1763,7 +1780,7 @@ KINDS: Final[dict[str, Kind]] = {
                 }
             ),
             picture_first=_DIAGRAM_PICTURE,
-            pattern_break=PatternBreak(("hidden_3", "hidden_2"), {"emoji": 1.0}, "the deepest thing", _DIAGRAM_ODDS),
+            pattern_break=PatternBreak(("hidden_3", "hidden_2"), _DIAGRAM_BREAKS, "the deepest thing", _DIAGRAM_ODDS),
         ),
         # The talk formats' (docs/v5-plan.md, section 7): a method, or how a product works
         Kind(
@@ -1788,7 +1805,7 @@ KINDS: Final[dict[str, Kind]] = {
             # of the time every step, each picture appearing with its step, D80)
             pictures=BoxPictures(_EVERY_STEP, every=PROCESS_PICTURES),
             picture_first=_DIAGRAM_PICTURE,
-            pattern_break=PatternBreak(("step_5", "step_4", "step_3"), {"emoji": 1.0}, "the last step", _DIAGRAM_ODDS),
+            pattern_break=PatternBreak(("step_5", "step_4", "step_3"), _DIAGRAM_BREAKS, "the last step", _DIAGRAM_ODDS),
         ),
         Kind(
             "references",
@@ -1911,7 +1928,7 @@ KINDS: Final[dict[str, Kind]] = {
                 {"yes_step": "where Yes leads", "no_step": "where No leads", "end": "the end both lead to"}
             ),
             picture_first=_DIAGRAM_PICTURE,
-            pattern_break=PatternBreak(("end",), {"emoji": 1.0}, "the end", _DIAGRAM_ODDS),
+            pattern_break=PatternBreak(("end",), _DIAGRAM_BREAKS, "the end", _DIAGRAM_ODDS),
         ),
         Kind(
             "tier_list",

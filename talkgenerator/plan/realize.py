@@ -35,7 +35,7 @@ from talkgenerator.models.plan import SlidePlan
 from talkgenerator.plan import languages
 from talkgenerator.plan.kinds import KINDS, ContentSource, Recipe, TextField
 from talkgenerator.slide.slides import Slide
-from talkgenerator.sources import emoji
+from talkgenerator.sources import emoji, memes
 from talkgenerator.util import emoji_util, generator_util, language_util, os_util, random_util, threads
 
 logger = logging.getLogger("talkgenerator")
@@ -338,6 +338,9 @@ def realize(
             name = text_field.name
             if name in recipe.omit:
                 texts[name] = None
+                continue
+            if name in recipe.left_open:  # (for the presenter to fill in: D100)
+                texts[name] = memes.OPEN_PUNCHLINE
                 continue
             if name in recipe.texts_from:
                 # (searched for the theme the plan gives it, if any, and else, or when that finds none, for its
