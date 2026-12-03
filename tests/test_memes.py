@@ -125,9 +125,10 @@ def test_an_open_template_can_leave_its_punchline_to_the_presenter():
         GRU.texts(["Learn", None, None], open_end=True)  # (only its last)
     with pytest.raises(ValueError):
         memes.template("Two Buttons").texts(["One", "Other", None], open_end=True)
-    # Half of an open template's weight goes to its meme without a punchline, whose captions set it up
+    # Four fifths of an open template's weight go to its meme without a punchline, whose captions set it up (a half
+    # until D97)
     drake = [variant for variant in RECIPE.variants if variant.queries["template"] == DRAKE.id]
-    assert sorted(variant.weight for variant in drake) == [0.5, 0.5]
+    assert sorted(variant.weight for variant in drake) == pytest.approx([0.2, 0.8])
     opened = next(variant for variant in drake if "text_2" in variant.omit)
     assert "left empty" in opened.note and list(opened.hints) == ["text_1"]
     slide = slides.MemeSlide(imgflip.image(DRAKE.imgflip()), *DRAKE.texts(["Paying taxes", None], open_end=True))

@@ -985,10 +985,11 @@ MEME_ROOM_SIZE = 30  # (the font size, in canvas pixels, at which a box's room i
 _MEME_CAPTION = max(max(text.max_length, text.room) for text in KINDS["meme"].texts)  # (a caption's own room at most)
 
 
-# OPEN MEMES (D88): a meme whose captions are all written tells its own joke, and the presenter reads it out; so half
-# the time, a template whose last caption is its punchline (`open` in data/memes.json) leaves it out, and the captions
-# before it set it up for the presenter to finish live
-OPEN_MEME_ODDS = 0.5
+# OPEN MEMES (D88): a meme whose captions are all written tells its own joke, and the presenter reads it out; so four
+# times in five (D97), a template whose last caption is its punchline (`open` in data/memes.json) leaves it out, and the
+# captions before it set it up for the presenter to finish live. (Half the time until D97: a judge looking at 24 talks'
+# slides as an improviser would found the open memes more playable than the written ones, 3.4 out of 5 to 2.75)
+OPEN_MEME_ODDS = 0.8
 
 
 def _meme_variants() -> tuple[Variant, ...]:
