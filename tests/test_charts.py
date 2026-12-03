@@ -6,6 +6,7 @@ import itertools
 from collections import Counter
 
 import pytest
+from PIL import Image, ImageDraw
 from pptx.chart.data import ChartData, XyChartData
 from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_MARKER_STYLE, XL_TICK_LABEL_POSITION, XL_TICK_MARK
 from pptx.oxml.ns import qn
@@ -13,12 +14,12 @@ from pptx.text.text import Font
 
 from talkgenerator.checks.deck import check_leftovers
 from talkgenerator.design import color, engine, themes
-from talkgenerator.models.deck import Deck
+from talkgenerator.models.deck import ChartElement, Deck
 from talkgenerator.models.plan import SlidePlan
 from talkgenerator.plan import external, kinds, languages, prompt
 from talkgenerator.plan.kinds import KINDS, Recipe
 from talkgenerator.plan.realize import clean_text
-from talkgenerator.render import charts
+from talkgenerator.render import charts, preview
 from talkgenerator.render.powerpoint import render_pptx
 from talkgenerator.schema.presentation_schema_types import get_schema
 from talkgenerator.slide import powerpoint_slide_creator, slides
@@ -430,6 +431,49 @@ def test_a_column_chart_shows_its_shares_on_its_columns_without_an_axis_or_gridl
     plot = drawn.plots[0]
     assert plot.has_data_labels and plot.data_labels.show_value
     assert (plot.data_labels.number_format, plot.data_labels.position) == ("0%", XL_LABEL_POSITION.OUTSIDE_END)
+
+
+def _laid_out_chart(slide, theme):
+    (laid_out,) = engine.lay_out(Deck(generator="test", seed=1, slides=(slide.to_deck_slide(),)), theme).slides
+    (element,) = [element for element in laid_out.elements if isinstance(element, ChartElement)]
+    return element
+
+
+def test_a_column_charts_preview_names_its_columns_under_them(monkeypatch):
+    # (as PowerPoint's axis does: a yes/no chart's preview was three columns of shares, without their answers)
+    theme = themes.pick("clean keynote", random_util.Rng(1))
+    element = _laid_out_chart(_answers(chart.PROCENT_HISTOGRAM), theme)
+    written: list[str] = []
+    monkeypatch.setattr(
+        ImageDraw.ImageDraw, "multiline_text", lambda self, xy, text, *args, **kwargs: written.append(text)
+    )
+    preview._chart(Image.new("RGBA", (1920, 1080)), element, 1.0, theme)
+    assert [text.replace("\n", " ") for text in written] == ["Yes", "No", "Only on Tuesdays"]
+
+
+@pytest.mark.parametrize("kind", ["ranking", "trend"])
+def test_a_charts_preview_has_its_value_axis_title_whole_where_powerpoint_has_it(kind, monkeypatch):
+    # (cut off at 24 letters and across the plot, among a ranking's bars, it looked broken to a judge of the previews)
+    theme = themes.pick("clean keynote", random_util.Rng(1))
+    element = _laid_out_chart(_EVERY_KIND_OF_CHART[kind](), theme)
+    title = element.chart.y_title
+    assert title
+    turned: list[str] = []
+    flat: list[tuple[str, float]] = []
+    monkeypatch.setattr(preview, "_turned", lambda canvas, centre, text, *args: turned.append(text))
+    drawn = ImageDraw.ImageDraw.text
+
+    def text(self, xy, words, *args, **kwargs):
+        flat.append((words, xy[1]))
+        return drawn(self, xy, words, *args, **kwargs)
+
+    monkeypatch.setattr(ImageDraw.ImageDraw, "text", text)
+    preview._chart(Image.new("RGBA", (1920, 1080)), element, 1.0, theme)
+    _, _, _, bottom = preview._rect(element.box, 1.0)
+    if kind == "ranking":  # (its values run along the bottom: its title under its bars)
+        assert not turned and [y for words, y in flat if words == title] == [bottom - 20]
+    else:  # (turned along its axis, whole)
+        assert turned == [title] and title not in [words for words, _ in flat]
 
 
 def test_a_correlation_is_dots_without_gridlines_or_numbers():

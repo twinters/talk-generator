@@ -485,8 +485,12 @@ def _chart(canvas: Image.Image, element: ChartElement, scale: float, theme: Them
     draw.line(axis, fill=palette.muted, width=max(1, round(3 * scale)))
     if spec.x_title:
         draw.text(((left + x1) / 2, y1 - 20 * scale), spec.x_title, fill=palette.text, font=label, anchor="mm")
-    if spec.y_title:
-        draw.text((x0 + 20 * scale, (y0 + bottom) / 2), spec.y_title[:24], fill=palette.text, font=label, anchor="lm")
+    # (a value axis's title where PowerPoint has it: a ranking's under its bars, as its values run along the bottom, and
+    # another's whole and turned along its axis; cut off and across the plot, among the bars, it looked broken)
+    if spec.y_title and spec.chart_type == "bar":
+        draw.text(((left + x1) / 2, y1 - 20 * scale), spec.y_title, fill=palette.text, font=label, anchor="mm")
+    elif spec.y_title:
+        _turned(canvas, (x0 + 20 * scale, (y0 + bottom) / 2), spec.y_title, label, palette.text, bottom - y0)
     if spec.chart_type == "scatter":
         points = [point for series in spec.series for point in series.points]
         if not points:
@@ -540,7 +544,7 @@ def _chart(canvas: Image.Image, element: ChartElement, scale: float, theme: Them
             ink = palette.background if inside else palette.text
             where = (left + 10 * scale, top + height / 2) if inside else (end + 10 * scale, top + height / 2)
             draw.text(where, name, fill=ink, font=label, anchor="lm")
-        else:  # a column, with its share on top
+        else:  # a column, with its share on top, and its name under it (as PowerPoint's axis has it)
             span = (x1 - left) / count
             top = bottom - (bottom - y0) * value / top_value * 0.85
             draw.rectangle(
@@ -553,6 +557,16 @@ def _chart(canvas: Image.Image, element: ChartElement, scale: float, theme: Them
                 font=label,
                 anchor="mb",
             )
+            name = spec.categories[index] if index < len(spec.categories) else ""
+            if name:
+                draw.multiline_text(
+                    (left + (index + 0.5) * span, bottom + 6 * scale),
+                    _wrapped(name, label, span * 0.9),
+                    fill=palette.text,
+                    font=label,
+                    anchor="ma",
+                    align="center",
+                )
 
 
 def _diagram(canvas: Image.Image, element: DiagramElement, scale: float) -> None:
@@ -618,6 +632,29 @@ def _font(name: str, size: float, bold: bool = False) -> _Font:
     if path is None:
         return ImageFont.load_default(pixels)
     return ImageFont.truetype(str(path), pixels)
+
+
+def _wrapped(text: str, font: _Font, width: float) -> str:
+    """The text in lines no wider than width, as far as its words allow (a column's name, under it)."""
+    lines: list[str] = []
+    for word in text.split():
+        if lines and font.getlength(f"{lines[-1]} {word}") <= width:
+            lines[-1] = f"{lines[-1]} {word}"
+        else:
+            lines.append(word)
+    return "\n".join(lines)
+
+
+def _turned(canvas: Image.Image, centre: tuple[float, float], text: str, font: _Font, colour: str, room: float) -> None:
+    """The text turned to read upwards, centred on centre, in lines no longer than room: an axis title beside its
+    vertical axis, as PowerPoint has it."""
+    lines = _wrapped(text, font, room)
+    left, top, right, bottom = ImageDraw.Draw(canvas).multiline_textbbox((0, 0), lines, font=font, align="center")
+    layer = Image.new("RGBA", (max(1, math.ceil(right - left)), max(1, math.ceil(bottom - top))), (0, 0, 0, 0))
+    ImageDraw.Draw(layer).multiline_text((-left, -top), lines, fill=colour, font=font, align="center")
+    turned = layer.rotate(90, expand=True)
+    x, y = round(centre[0] - turned.width / 2), round(centre[1] - turned.height / 2)
+    canvas.alpha_composite(turned, (max(0, x), max(0, y)))
 
 
 def _rect(box: Box, scale: float) -> tuple[int, int, int, int]:
