@@ -12,8 +12,8 @@ them ask for generated pictures with a generator that paints nothing (see shared
 pick (talkgenerator.images.vision) by the model --vision names (the talks' own by default): the twins differ only in
 the pictures the pick changed, for versus.py to judge the pick alone (see shared.make_twins). Several tags, separated
 by commas, make a twin each, and --pick says what each one's pick asks for: the closest candidate, as talkgenerator
-asked before D118 (closest), the one an improviser can do the most with, as it asks since (intrigue), or that and
-nothing unfit for a stage (stage).
+asked before D118 (closest), the one an improviser can do the most with, as it asked from D118 (intrigue), or that and
+nothing unfit for a stage, as it asks since D119 (stage).
 """
 
 from __future__ import annotations

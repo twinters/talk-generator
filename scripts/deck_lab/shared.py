@@ -179,8 +179,8 @@ CLOSEST_INSTRUCTIONS = (
     "rest; between two that come as close, pick the clearer picture, without large text, watermarks or collages. "
     'Answer "none" for a row only when none of its candidates shows its subject at all.\n\nThe rows:\n'
 )
-# ...and with `pick="intrigue"`, the one an improviser can do the most with, next to what the slide says, as it asks
-# since D118
+# ...and with `pick="intrigue"`, the one an improviser can do the most with, next to what the slide says, as it asked
+# from D118
 INTRIGUE_SYSTEM = (
     "You pick pictures for the slides of a funny talk, which an improviser presents without having seen the slides "
     "before, explaining each picture as if they had chosen it. You're shown a contact sheet of candidate pictures, one "
@@ -197,7 +197,7 @@ INTRIGUE_INSTRUCTIONS = (
     'watermarks or collages. Answer "none" for a row only when none of its candidates can be tied to what it asks '
     "for.\n\nThe rows:\n"
 )
-# ...and with `pick="stage"`, that and nothing unfit for a stage
+# ...and with `pick="stage"`, that and nothing unfit for a stage, as it asks since D119
 STAGE_LINE = (
     "Never pick a picture unfit for a stage, one that would make the room wince rather than laugh: injury, illness, "
     "death, nudity, politics or religion. "
@@ -235,7 +235,7 @@ def make_twins(
     }
     for _, pick in twins:
         if pick not in asks:
-            raise ValueError(f"A vision pick asks for the closest candidate or the most intriguing, not {pick!r}")
+            raise ValueError(f"A twin's pick is closest, intrigue or stage, not {pick!r}")
     cassette = folder / f"{setup['id']}.cassette.json"
     cassette.unlink(missing_ok=True)
     made = []

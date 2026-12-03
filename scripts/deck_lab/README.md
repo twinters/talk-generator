@@ -53,9 +53,9 @@ python scripts/deck_lab/versus.py --a base --b charts
   `versus.py --a <first> --b <twin>` judges the pick alone, where two variants' talks differ in every word. Several
   tags, separated by commas, make a twin each, and `--pick` says what each twin's pick asks for: `closest`, the
   candidate closest to what the picture is to show, as talkgenerator asked before D118; `intrigue`, the one an
-  improviser can do the most with, as it asks since; or `stage`, that and nothing unfit for a stage
-  (`shared.STAGE_LINE`). A twin's talk is made in the same process as the first, as Reddit's answers aren't kept on
-  disk.
+  improviser can do the most with, as it asked from D118; or `stage`, that and nothing unfit for a stage
+  (`shared.STAGE_LINE`), as it asks since D119. A twin's talk is made in the same process as the first, as Reddit's
+  answers aren't kept on disk.
 
 Outputs go to `scripts/deck_lab/work/`, which git ignores, with an HTTP cache of the lab's own. The keys come from the
 repository's `.env` (`ANTHROPIC_API_KEY`, and the picture sources' keys). An Opus talk takes about two minutes and
