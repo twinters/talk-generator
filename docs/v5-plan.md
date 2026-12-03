@@ -533,6 +533,9 @@ inkblot that the layout draws from the slide's dice; and before and after, two u
   fewer, pictures that carry the slide, and lists that set up a pattern and break it last. It asks for no tags tacked on
   to a line, and in an English talk `realize.untagged` takes off those a model adds anyway, such as "twice",
   ", allegedly" or "on a Tuesday" (D85).
+- The presenter delivers the joke (D88, D90): a quiz shows no explanation with its answer, most news headlines have
+  no line under them, half the problems none either, half the made-up historical figures' quotes stop before their
+  point, and half the memes of an open template leave their punchline out.
 - Lists of pictures (D85): in a talk a language model writes, a quiz's options, a tier list's tiers, red and traffic
   flags, an alignment chart's cells and reviews are all pictures in their words' place about half the time
   (`kinds.PicturedItems`, the kind's `pictured`; an alignment chart's nine 40% of the time, reviews 45%). The model
@@ -1016,6 +1019,7 @@ The code refers to these decisions by number; numbers that no longer apply are l
 | D87 | Two captioned pictures can fill the slide's halves, cropped, with their captions on bands at their foot (`v5/columns-2-halves`, which comes up more often than the other two-picture layouts), in place of the zig-zag of rows, whose pictures filled a tenth of the slide each. |
 | D88 | Of the meme templates whose last caption is their punchline (`open` in `data/memes.json`, 29 of 46), half the memes leave it out for the presenter to fill in live (`slide_schemas.OPEN_MEME_ODDS`), the captions before it setting it up: memes whose captions were all written told their own joke. |
 | D89 | The memes flavour leaves out r/dankmemes and r/AdviceAnimals, whose memes were the least playable of any subreddit's, and hateful now and then. |
+| D90 | Fewer lines give a slide's joke away: a quiz has no explanation under its answer, a news headline no line under it two times in three, a problem no line under it half the time (`kinds.PROBLEM_DETAIL_ODDS`), and half of the made-up historical figures' quotes stop before their point, ending in '...', for the presenter to finish. |
 
 ## 18. Sources
 

@@ -193,6 +193,19 @@ about_me_slide_generators = _register(
 
 # HISTORY
 _HISTORY_QUOTE_BRIEF = "What a made-up historical figure once said about the slide's concept"
+# (a whole quote is a joke told: half the time, it stops before its point, and the presenter finishes it, D90)
+_HISTORY_QUOTES = (
+    Variant(1),
+    Variant(
+        1,
+        note="with a quote that stops before its point, for the presenter to finish live",
+        hints={
+            "quote": "the start of what this made-up figure once said, a few words that stop just before its point "
+            "and end in '...' right after a word, so the presenter has to finish it"
+        },
+        limits={"quote": 45},
+    ),
+)
 _HISTORY_PICTURES_BRIEF = "Two old photos from the history of the slide's concept"
 _HISTORY_PICTURES_HINTS = {
     "title": "a title about the concept's history",
@@ -216,7 +229,9 @@ history_slide_generators = _register(
             allowed_repeated_elements=0,
             tags=["history", "quote"],
             name="Historical Figure Quote",
-            llm=Recipe("history_quote", (cg.historic_figure_generator,), brief=_HISTORY_QUOTE_BRIEF),
+            llm=Recipe(
+                "history_quote", (cg.historic_figure_generator,), brief=_HISTORY_QUOTE_BRIEF, variants=_HISTORY_QUOTES
+            ),
         ),
         SlideGeneratorData(
             # slide_templates.generate_two_column_images_slide_tuple_caption(
@@ -255,7 +270,12 @@ history_slide_generators_copyright_free = _register(
             allowed_repeated_elements=2,
             tags=["history", "quote"],
             name="Historical Figure Quote (CRF)",
-            llm=Recipe("history_quote", (cg.historic_figure_copyright_free_generator,), brief=_HISTORY_QUOTE_BRIEF),
+            llm=Recipe(
+                "history_quote",
+                (cg.historic_figure_copyright_free_generator,),
+                brief=_HISTORY_QUOTE_BRIEF,
+                variants=_HISTORY_QUOTES,
+            ),
         ),
         SlideGeneratorData(
             # slide_templates.generate_two_column_images_slide_tuple_caption(
@@ -865,10 +885,10 @@ quiz_slide_generators = _register(
                 "quiz",
                 brief="A quiz question about the concept for the audience: options that all seem possible, and a "
                 "surprising answer",
+                # (without its explanation, which gave the answer's joke away: the presenter gives it, D90)
                 variants=(
-                    Variant(2),
-                    Variant(1, frozenset({"option_d"}), "with three options"),
-                    Variant(1, frozenset({"explanation"}), "without an explanation, for the presenter to give"),
+                    Variant(2, frozenset({"explanation"}), "without an explanation, for the presenter to give"),
+                    Variant(1, frozenset({"option_d", "explanation"}), "with three options, without an explanation"),
                 ),
             ),
         )
@@ -878,6 +898,11 @@ quiz_slide_generators = _register(
 # MOCKUPS: a social media post and a news story, with a photo
 _POST_BRIEF = "A made-up social media post about the concept, by someone with strong opinions about it"
 _NEWS_BRIEF = "A made-up news story about the concept, as breaking news"
+# (the line under a headline told the story the presenter could have: two times in three, there's none, D90)
+_NEWS_VARIANTS = (
+    Variant(2, frozenset({"subheadline"}), "without a line under the headline: the presenter tells the story"),
+    Variant(1),
+)
 
 
 def _mockups(post_image, news_image, suffix: str = "") -> list[SlideGeneratorData]:
@@ -897,7 +922,7 @@ def _mockups(post_image, news_image, suffix: str = "") -> list[SlideGeneratorDat
             _middle(1),
             ["news"],
             f"News Headline{suffix}",
-            Recipe("news_headline", (news_image,), brief=_NEWS_BRIEF),
+            Recipe("news_headline", (news_image,), brief=_NEWS_BRIEF, variants=_NEWS_VARIANTS),
             repeats=1,
         ),
     ]

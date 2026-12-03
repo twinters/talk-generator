@@ -177,14 +177,22 @@ def test_the_longest_problems_and_long_words_fit_in_every_open_pairing(images, f
 
 def test_the_dice_pick_an_angle_and_a_picture_behind_or_beside():
     variants = problem_variants()
-    assert len(variants) == 2 * len(PROBLEM_ANGLES)
+    assert len(variants) == 4 * len(PROBLEM_ANGLES)
     assert sum(variant.weight for variant in variants) == pytest.approx(sum(w for w, _, _ in PROBLEM_ANGLES.values()))
-    assert {variant.omit for variant in variants} == {frozenset({"photo"}), frozenset({"background"})}
+    # (with the line under the problem half the time, which told the presenter's joke the other half: D90)
+    assert {variant.omit for variant in variants} == {
+        frozenset({"photo"}),
+        frozenset({"background"}),
+        frozenset({"photo", "detail"}),
+        frozenset({"background", "detail"}),
+    }
+    without = sum(variant.weight for variant in variants if "detail" in variant.omit)
+    assert without == pytest.approx(sum(variant.weight for variant in variants) / 2)
     # (only a real problem builds on something real: a how-to people look up)
     assert [variant for variant in variants if variant.note.startswith(PROBLEM_ANGLES["real"][1])] == [
         variant for variant in variants if variant.facts
     ]
-    assert len([variant for variant in variants if variant.facts]) == 2
+    assert len([variant for variant in variants if variant.facts]) == 4
     weighted = problem_variants({"real": 2, "crossed": 0})
     assert not any(PROBLEM_ANGLES["crossed"][1] in variant.note for variant in weighted)
     assert sum(variant.weight for variant in weighted if variant.facts) == pytest.approx(2)

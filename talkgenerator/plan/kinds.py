@@ -2310,21 +2310,27 @@ PROBLEM_BEHIND: Final = 0.5  # of the problem slides with a picture behind the p
 def problem_variants(weights: Mapping[str, float] | None = None, behind: float = PROBLEM_BEHIND) -> tuple[Variant, ...]:
     """The ways a problem slide comes out, which the talk's dice pick: its angle on the problem (see PROBLEM_ANGLES; a
     recipe's weights over them, by name, are 1 for those it doesn't name), with a picture of it behind the problem
-    (that share of the time), or else a picture beside it that shows it. Only the real problem builds on a real
-    how-to, when the talk has one for it (see talkgenerator.facts)."""
+    (that share of the time), or else a picture beside it that shows it; and with the line under it, or (half the
+    time, PROBLEM_DETAIL_ODDS) without, as that line told the presenter's joke (D90). Only the real problem builds on
+    a real how-to, when the talk has one for it (see talkgenerator.facts)."""
     pictures = (
         (behind, "photo", "over a picture of it"),
         (1 - behind, "background", "beside a picture that shows it"),
     )
+    details = ((PROBLEM_DETAIL_ODDS, frozenset[str](), ""), (1 - PROBLEM_DETAIL_ODDS, frozenset({"detail"}), ", alone"))
     return tuple(
         Variant(
-            weight * (weights or {}).get(name, 1.0) * share,
-            frozenset({left_out}),
-            f"{note}, {placed}",
+            weight * (weights or {}).get(name, 1.0) * share * detailed,
+            frozenset({left_out}) | without,
+            f"{note}, {placed}{alone}",
             {"problem": problem},
             facts=name == "real",
         )
         for name, (weight, note, problem) in PROBLEM_ANGLES.items()
         for share, left_out, placed in pictures
+        for detailed, without, alone in details
         if weight * (weights or {}).get(name, 1.0) * share > 0
     )
+
+
+PROBLEM_DETAIL_ODDS: Final = 0.5  # (of the problem slides with a line under the problem)
