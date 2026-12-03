@@ -140,15 +140,9 @@ FLAVOURS: Final[dict[str, Flavour]] = {
         Flavour(
             "memes",
             "memes and comics",
-            (
-                "meme",
-                "memes",
-                "MemeEconomy",
-                "wholesomememes",
-                "comics",
-                "HistoryMemes",
-                "ProgrammerHumor",
-            ),
+            # (D105: without r/memes and r/HistoryMemes, whose picks a judge found off-tone for a stage in 9 of 17, as
+            # politics, religion and worse, and among the least playable; nor r/dankmemes and r/AdviceAnimals, D89)
+            ("meme", "MemeEconomy", "wholesomememes", "comics", "ProgrammerHumor"),
         ),
         Flavour(
             "weird",
