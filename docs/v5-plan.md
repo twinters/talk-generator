@@ -505,9 +505,12 @@ the time; a box goes without when its picture isn't found or doesn't fit. A tren
 point half the time (`point_picture`). `charts.trend_plot` puts the plot where talk-generator-web draws it, and a
 PowerPoint chart with such a picture has its plot pinned there: change them together.
 
-**Pictures first and pattern breaks** (D73, D85). Three in four charts and diagrams try a picture in their place, under
-their title (`Kind.picture_first`, `PICTURE_FIRST_ODDS`): a real chart from the internet or a weird picture, found with the
-model's `picture_query` or a classic slide's seed (`PictureFirstSlideGenerator`). Without one, the slide is its
+**Pictures first and pattern breaks** (D73, D85, D86). Three in four diagrams try a weird picture in their place, under
+their title (`Kind.picture_first`, `PICTURE_FIRST_ODDS`), and one chart in five a real chart from the internet
+(`CHART_PICTURE_ODDS`), found with the model's `picture_query` or a classic slide's seed (`PictureFirstSlideGenerator`):
+a real chart is mostly too dense to read at a glance, and its title covers part of it, where a chart of the talk's own
+has a claim and odd words on its axes for the presenter to prove. A real chart of its own (`Reddit Chart`) weighs a
+quarter of what it did. Without one, the slide is its
 `text_version`, which also stands in until the picture comes when slides have a time limit (D67). A chart's title says
 what it shows, never "X vs Y": what it compares goes on the axes (`kinds.axes_from_title`). And a list's or diagram's
 punchline breaks its pattern now and then (`kinds.PatternBreak`): a few words where the others are sentences, an emoji
@@ -1007,6 +1010,7 @@ The code refers to these decisions by number; numbers that no longer apply are l
 | D83 | For laughs, a theme moves not at all, some or lots (`Family.motion`), with its family's PowerPoint entrance effects (`talkgenerator.render.entrance_effects`), from a stream of its own so nothing else changes. |
 | D84 | Useless facts come from a week's pool of 500 (`flavour.POOL`), in English talks only; a meme whose picture shows how it ends (`at_once` in `data/memes.json`) has its captions from the start, and stays still. |
 | D85 | The prompt and the Skill ask for ten words a slide or fewer, so the pictures carry it, and for no tags tacked on to make a line funny; in English talks, a tag a model adds anyway goes (`realize.untagged`). A quiz's options, a tier list's tiers, flags, an alignment chart's cells and reviews are all pictures about half the time (`kinds.PicturedItems`; a quiz of pictures in `v5/quiz-pictures`); the kinds that are mostly words count for half their weight (`kinds.wordiness`); charts and diagrams try a picture first three times in four; captions, lessons, posts and a big number's label and source are asked for in fewer words, and real quotes are 100 characters; no hint has a gap to copy; of a Reddit search's posts, the more upvoted ones' pictures are picked more often (`reddit.upvoted`). |
+| D86 | One chart in five tries a real chart from the internet first (`kinds.CHART_PICTURE_ODDS`), where three in four diagrams still try a weird picture, and a real chart of its own weighs 1 instead of 4: real charts were too dense to read at a glance, under a title that covered them, and decks lacked a chart of their own with odd words on its axes. |
 
 ## 18. Sources
 

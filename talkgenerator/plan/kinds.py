@@ -120,9 +120,11 @@ def box_picture_slot() -> ImageSlot:
 # PICTURES FIRST (docs/v5-plan.md, D73): a chart or a diagram, which shows a lot of text, is a picture in its place now
 # and then, under its title, when one is found in time: as many charts and diagrams are too wordy for a presenter who
 # sees them for the first time. Its text version is what it is when none is found, and what stands in for it, in a talk
-# with a time limit per slide, until its picture comes. Three in four of them since D85 (half before), so that more of
-# a talk's slides are pictures to explain
-PICTURE_FIRST_ODDS: Final = 0.75  # of the charts and diagrams that try a picture first
+# with a time limit per slide, until its picture comes. Three in four diagrams since D85 (half before), so that more of
+# a talk's slides are pictures to explain; but one chart in five since D86: a real chart is hard to read and its title
+# covers part of it, where a chart of the talk's own, with odd words on its axes, gives the presenter a claim to prove
+PICTURE_FIRST_ODDS: Final = 0.75  # of the diagrams that try a picture first
+CHART_PICTURE_ODDS: Final = 0.2  # of the charts that try a real one first
 PICTURE: Final = "picture"  # the image slot of a slide's picture, which the language model writes a query for
 
 # WORDY SLIDES LESS OFTEN (D85): the kinds of slide that are mostly words (a statement, a fun fact, an acronym, a wall
@@ -251,6 +253,7 @@ _CHART_PICTURE: Final = PictureFirst(
     "a real chart from the internet, under the title of the chart it takes the place of",
     "an image search query for a real chart from the internet that could take this chart's place, under its title "
     "(which then has to work on its own): what such a chart would show, in two to four plain English words",
+    odds=CHART_PICTURE_ODDS,
 )
 _QUESTION_CHART_PICTURE: Final = dataclasses.replace(_CHART_PICTURE, title="question")
 

@@ -725,7 +725,9 @@ chart_slide_generators = (
                 slide_generator_types.FullImageSlideGenerator.of(
                     cg.chart_conclusion_or_none_generator, cg.reddit_chart_generator
                 ),
-                weight_function=ConstantWeightFunction(4),
+                # (4 until D86: real charts are mostly too dense to read at a glance, and a chart of the talk's own
+                # does better in their place)
+                weight_function=ConstantWeightFunction(1),
                 allowed_repeated_elements=0,
                 tags=["chart"],
                 name="Reddit Chart",
