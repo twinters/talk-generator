@@ -535,7 +535,7 @@ inkblot that the layout draws from the slide's dice; and before and after, two u
   ", allegedly" or "on a Tuesday" (D85).
 - The presenter delivers the joke (D88, D90): a quiz shows no explanation with its answer, most news headlines have
   no line under them, half the problems none either, half the made-up historical figures' quotes stop before their
-  point, and half the memes of an open template leave their punchline out.
+  point, and half the memes of an open template leave their punchline out (its box says "???", D93).
 - Lists of pictures (D85): in a talk a language model writes, a quiz's options, a tier list's tiers, red and traffic
   flags, an alignment chart's cells and reviews are all pictures in their words' place about half the time
   (`kinds.PicturedItems`, the kind's `pictured`; an alignment chart's nine 40% of the time, reviews 45%). The model
@@ -1028,6 +1028,7 @@ The code refers to these decisions by number; numbers that no longer apply are l
 | D90 | Fewer lines give a slide's joke away: a quiz has no explanation under its answer, a news headline no line under it two times in three, a problem no line under it half the time (`kinds.PROBLEM_DETAIL_ODDS`), and half of the made-up historical figures' quotes stop before their point, ending in '...', for the presenter to finish. |
 | D91 | A talk's generated pictures go to the pictures that are a slide's joke first: Exhibit A's, what a picture equation adds up to, a diagram's picture in its place (and an 'after' as the budget allows), prompted as an odd scene with a story in it that ties the slide to something nobody expects; slides with such pictures come twice as often in a talk that generates pictures; a diagram box's picture is never generated. |
 | D92 | An odd picture filling the slide, for the presenter to explain ("Full Screen Odd Picture", one a talk at most, in the middle of it): a weird picture from Reddit, or a weird stock photo in a talk without fair use, under a few words that set it up or none; in a talk that generates pictures, a generated odd scene first (D91). |
+| D93 | An open meme's left-out punchline shows "???" in its box (`memes.OPEN_PUNCHLINE`), as memes do for a step nobody knows: an empty box looked like a glitch. |
 
 ## 18. Sources
 

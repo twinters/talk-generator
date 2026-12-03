@@ -108,8 +108,16 @@ def test_an_open_template_can_leave_its_punchline_to_the_presenter():
     # for the presenter to fill in live, D88)
     assert DRAKE.open and GRU.open and not THIS_IS_FINE.open
     assert not memes.template("Two Buttons").open  # (its last caption is who sweats over the choice)
-    assert DRAKE.texts(["Paying taxes", None], open_end=True) == ["Paying taxes", None]
-    assert GRU.texts(["Learn", "Teach", ""], open_end=True) == ["Learn", "Teach", None, None]  # (and the board after)
+    # (its punchline's box says "???", as an empty box looked like a glitch: D93)
+    assert (
+        DRAKE.texts(["Paying taxes", None], open_end=True)
+        == ["Paying taxes", memes.OPEN_PUNCHLINE]
+        == [
+            "Paying taxes",
+            "???",
+        ]
+    )
+    assert GRU.texts(["Learn", "Teach", ""], open_end=True) == ["Learn", "Teach", "???", "???"]  # (and the board after)
     assert DRAKE.texts(["Paying taxes", "Pigeons"], open_end=True) == ["Paying taxes", "Pigeons"]
     with pytest.raises(ValueError):
         DRAKE.texts(["Paying taxes", None])
@@ -123,7 +131,7 @@ def test_an_open_template_can_leave_its_punchline_to_the_presenter():
     opened = next(variant for variant in drake if "text_2" in variant.omit)
     assert "left empty" in opened.note and list(opened.hints) == ["text_1"]
     slide = slides.MemeSlide(imgflip.image(DRAKE.imgflip()), *DRAKE.texts(["Paying taxes", None], open_end=True))
-    assert slide.to_deck_slide().element("text_2") is None
+    assert slide.to_deck_slide().element("text_2").text == "???"
 
 
 def test_gru_s_fourth_board_repeats_the_third():
@@ -332,7 +340,7 @@ def test_a_planned_meme_needs_all_its_captions(pictures):
     # (but an open template's punchline is the presenter's to fill in, D88)
     drake = Recipe("meme", RECIPE.images, queries={"template": DRAKE.id})
     made = _realized(drake, {"text_1": "Only one"})
-    assert made is not None and made[0].to_deck_slide().element("text_2") is None
+    assert made is not None and made[0].to_deck_slide().element("text_2").text == "???"
 
 
 def test_an_agent_names_the_template_of_its_meme(pictures):

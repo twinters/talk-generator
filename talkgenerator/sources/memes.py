@@ -10,6 +10,8 @@ already shows how it ends (`at_once`: This Is Fine's dog, saying it) has its cap
 once, where the others' come a click each, the punchline last: one by one, they'd come after the punchline. A template
 whose last caption is its punchline (`open`: what Batman says as he slaps Robin) can go without it, for the presenter
 to fill in live (D88): a meme whose captions are all written tells its own joke, and leaves the presenter to read it.
+Its punchline's box then says "???" (OPEN_PUNCHLINE, D93), as memes do for a step nobody knows: an empty box looked like
+a glitch.
 
 A meme slide is the template's picture with its captions as texts on it (talkgenerator.design.engine lays them out):
 deck elements every renderer draws already. The language model writes the captions, for a template the talk's dice
@@ -34,6 +36,10 @@ BoxStyle = Literal["impact", "plain"]
 # The most captions a template has, and the place a meme's picture gets on a 1920×1080 slide, at most (the layout's)
 MOST_CAPTIONS: Final = 4
 AREA: Final = (1728.0, 940.0)
+
+
+# What an open meme's punchline box says when the presenter is to fill it in (D88, D93)
+OPEN_PUNCHLINE: Final = "???"
 
 
 @dataclass(frozen=True)
@@ -78,13 +84,13 @@ class MemeTemplate:
 
     def texts(self, captions: Sequence[str | None], open_end: bool = False) -> list[str | None]:
         """The text of every box, from the template's captions in order: a box that repeats another gets its caption.
-        With open_end, an open template's last caption may be missing (None for its box, and for a box that repeats
-        it). A ValueError when a caption it needs is missing."""
+        With open_end, an open template's last caption may be missing: its box says OPEN_PUNCHLINE (and so does a box
+        that repeats it), for the presenter to fill in. A ValueError when a caption it needs is missing."""
         written: list[str | None] = [*captions[: self.captions], *[None] * (self.captions - len(captions))]
         needed = self.captions - 1 if open_end and self.open and self.captions > 1 else self.captions
         if not all(caption and caption.strip() for caption in written[:needed]):
             raise ValueError(f"the {self.name} meme needs {needed} captions")
-        written = [caption if caption and caption.strip() else None for caption in written]
+        written = [caption if caption and caption.strip() else OPEN_PUNCHLINE for caption in written]
         shown: list[str | None] = []
         index = 0
         for box in self.boxes:
