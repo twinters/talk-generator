@@ -1168,6 +1168,11 @@ _TIER_EMOJI = {
     **with_emoji("tier_list", ("a_tier", "b_tier", "c_tier", "f_tier"), each=True),
 }
 _ALIGNMENT_EMOJI = with_emoji("alignment_chart", slides.ALIGNMENTS)
+# (an acronym and an alignment chart weigh half since D104: a judge looking at talks as an improviser would found them
+# among the least playable slides, 2.7 and 2.9 out of 5, a list to read out: tedious every time, and an alignment
+# chart's nine boxes of words too many words every time)
+ACRONYM_WEIGHT: Final = 0.5
+ALIGNMENT_CHART_WEIGHT: Final = 0.4
 
 karaoke_slide_generators = _register(
     "karaoke",
@@ -1175,7 +1180,7 @@ karaoke_slide_generators = _register(
         _drawn(
             slide_texts.generate_acronym,
             slides.AcronymSlide,
-            _middle(1),
+            _middle(ACRONYM_WEIGHT),
             ["acronym"],
             "Acronym",
             Recipe(
@@ -1297,7 +1302,7 @@ karaoke_slide_generators = _register(
                 picture=box_picture_slot(),
             ),
             slides.AlignmentChartSlide,
-            _middle(0.8),
+            _middle(ALIGNMENT_CHART_WEIGHT),
             ["alignment_chart"],
             "Alignment Chart",
             Recipe(
