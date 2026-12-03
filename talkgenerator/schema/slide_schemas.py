@@ -441,12 +441,21 @@ _REAL_QUOTE = Recipe(
     # (real quotes of 100 characters at most, a short sentence or two: D85)
     texts_from={"text": cg.short_quote_generator},
 )
-_ANECDOTE = Recipe(
-    "statement",
-    (cg.statement_backdrop_generator,),
-    brief="A personal anecdote the presenter now has to tell",
-    hints={"text": "the title of the anecdote: a few words that start with 'The time I' and say what happened"},
+# AN ANECDOTE (D102): a teaser of a story the presenter now has to tell, over an odd picture of its key moment filling
+# the slide (generated first, in a talk that generates pictures), as an improviser tells a story from a picture: a judge
+# looking at talks as an improviser would found the anecdotes written as a sentence over a calm photo among the least
+# playable slides, as that sentence told the story ("The time I..."), and asked for a few words and a big odd picture
+_ANECDOTE_HINTS = {
+    "title": "the anecdote's title, as a teaser in two to five words of your own: it names the story (an incident, a "
+    "day, a mistake) without telling what happened",
+    "image_query": "an image search query for an odd picture of the story's key moment, which the presenter explains "
+    "while telling it: something concrete and strange, in two to six plain English words",
+}
+_ANECDOTE_BRIEF = (
+    "A personal anecdote the presenter now has to tell: a teaser over an odd picture of its key moment, filling the "
+    "slide"
 )
+_ANECDOTE = Recipe("full_image", (cg.odd_picture_generator,), brief=_ANECDOTE_BRIEF, hints=_ANECDOTE_HINTS)
 
 # A bold statement and a real quote over a photo weigh six tenths (D94: one until then), as a judge who looked at 48
 # talks' slides as an improviser would found them among the least playable (2.0 and 2.2 out of 5): a sentence to read
@@ -538,7 +547,7 @@ statement_slide_generators_copyright_free = _register(
             ),
             tags=["anecdote"],
             name="Anecdote (CRF)",
-            llm=_ANECDOTE,
+            llm=dataclasses.replace(_ANECDOTE, images=(cg.odd_picture_copyright_free_generator,)),
         ),
     ],
 )

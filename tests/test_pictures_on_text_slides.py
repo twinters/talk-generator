@@ -282,7 +282,7 @@ def test_the_backdrop_look_mixes_many_sources():
 def test_statements_take_their_backdrops_from_a_mix_of_looks():
     mix = cg.statement_backdrop_generator
     assert mix.choices == (cg.generate_horizontal_pixabay_image, cg.backdrop_generator)
-    for name in ("Wikihow Bold Statement", "Quote", "Anecdote", "Full Screen Pixabay Deep", "Quote (CRF)"):
+    for name in ("Wikihow Bold Statement", "Quote", "Full Screen Pixabay Deep", "Quote (CRF)"):
         recipe = slide_generators.get(name).llm
         assert recipe is not None and recipe.images == (mix,), name
         assert external._looks(recipe) == {"background": "calm-backdrop or backdrop"}
@@ -294,6 +294,17 @@ def test_statements_take_their_backdrops_from_a_mix_of_looks():
         for each in statements:
             (image,) = each.llm.images  # type: ignore[union-attr]
             assert image is mix or getattr(image, "aesthetic", None) == "calm-backdrop", each.name
+
+
+def test_a_planned_anecdote_is_a_teaser_over_an_odd_picture_of_its_key_moment():
+    # (D102: written as a sentence over a calm photo, it told the story itself)
+    for name, look in (("Anecdote", "weird"), ("Anecdote (CRF)", "weird-stock"), ("Anecdote (Pitch)", "weird")):
+        generator = slide_generators.get(name)
+        recipe = generator.llm
+        assert recipe is not None and recipe.kind == "full_image" and "anecdote" in generator.get_tags(), name
+        ((slot, source),) = recipe.slots()
+        assert source.aesthetic == look and source.generate_first, name
+        assert "teaser" in recipe.hints["title"] and "key moment" in recipe.hints["image_query"], name
 
 
 def test_reddits_weird_pictures_and_the_live_caption_memes_come_up_more_often():
