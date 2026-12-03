@@ -729,6 +729,9 @@ def test_the_prompt_asks_for_callbacks_by_what_a_slide_said():
     for generator_ in conclusions:
         assert generator_.llm is not None
         callbacks = [hint for name, hint in generator_.llm.hints.items() if name.startswith("caption_")]
+        if generator_.name == "Last Lesson":  # (one lesson that links back to the talk's title instead: D99)
+            assert not callbacks and "title" in generator_.llm.hints["title"]
+            continue
         assert callbacks and all("by what it said (not by its number or key)" in hint for hint in callbacks)
     planned = [prompt.PlannedSlide(2, conclusions[0].name, conclusions[0].llm, "cat")]
     request = prompt.talk_request(["cat"], planned, random_util.Rng(1))
